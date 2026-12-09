@@ -1,0 +1,164 @@
+# Cobra
+
+Cobra is a 2D grid-based game inspired by the classic Snake game. The player controls a snake on an infinite grassy field, hunts animals to grow longer, and wins by reaching a target length.
+
+## Tech
+
+- **Engine:** Godot 4.7 (Forward Plus)
+- **Language:** GDScript
+- **Targets:** Desktop and Web
+- **Main scene:** `res://scenes/main.tscn` (set this as the project main scene when created)
+
+## How to Run
+
+1. Open the project in **Godot 4.7**.
+2. Run the main scene (`F5`).
+
+> Note: The project is in early setup; scenes/scripts will be added following the plan in this README.
+
+## Project Structure (convention)
+
+Use this layout as the codebase grows:
+
+```text
+res://
+  scenes/        # .tscn scenes (main, game, ui, entities)
+  scripts/       # .gd scripts (game logic, systems)
+  assets/        # sprites, tiles, fonts, audio
+    tiles/
+    sprites/
+    ui/
+  autoload/      # global singletons (if needed)
+```
+
+Guidelines:
+- Keep gameplay rules/data separate from rendering where practical (grid logic vs. nodes).
+- Use clear node/script names that match game terms in this README (`Snake`, `AnimalSpawner`, `WorldGrid`, etc.).
+- Do not hardcode gameplay constants in multiple places; keep shared constants in one script/resource.
+
+## Core Gameplay
+
+### Grid & Movement
+- The world is a **2D grid** of square cells.
+- **Cell size:** 32x32 pixels.
+- Movement is **tick-based** (discrete, classic Snake style).
+- **Global tick rate:** 1 tick per second.
+- On each tick, entities that move advance by **1 cell**.
+
+### Map
+- The map is an **infinite** low-grass field (the snake's natural habitat), generated in **chunks**.
+- **Chunk size:** 16x16 cells.
+- Generation is deterministic per world seed (same seed => same map).
+- Chunks load/generate around the player and may unload when far away.
+
+### Camera & Visibility
+- Camera follows the snake's **head**.
+- Visible area is approximately **25x15 cells** (tunable).
+- Animals spawn outside the visible area (see [Spawning](#spawning)).
+
+### Controls
+- **Move:** Arrow keys or `WASD`
+- The snake can only move to an **adjacent cell** of its head (up/down/left/right).
+- **No 180° reverse** (the snake cannot move directly back into its own neck).
+- Input is read for the current/next tick; movement resolves on the tick.
+
+## Environment (Tiles)
+
+Each cell has one environment type:
+
+| Tile | Passable | Effect |
+|---|---|---|
+| Low-grass | Yes | Empty/default ground. |
+| Bush | Yes | Visual/cover tile; no gameplay blocking effect. |
+| Rock | No | Solid hazard. Snake dies on collision. Blocks animal movement/spawning. |
+| Pond | No | Hazard. Snake dies on collision. Blocks animal movement/spawning. |
+
+- A cell occupied by an environment hazard (Rock/Pond) is not available for animals or the snake to enter.
+- Bush and Low-grass are available for movement (subject to entity occupancy rules).
+
+## Snake (Player)
+
+- The player controls one snake.
+- **Starting length:** 2 cells.
+- The snake occupies **consecutive** grid cells (head to tail).
+- On each tick, the snake moves 1 cell in the chosen direction unless the game is over/won.
+
+### Eating & Growth
+- The snake hunts animals by moving its head onto an animal's occupied cell(s).
+- When the snake eats an animal, the **whole animal** is consumed at once (including multi-cell animals).
+- Each prey increases the snake length by **+1 segment**.
+- Growth is applied as +1 pending tail segment (classic Snake rule: do not remove the tail on the tick(s) where growth is pending).
+
+### Collisions / Death
+The snake dies if its head moves into:
+- a **Rock**
+- a **Pond**
+- its **own body**
+
+## Animals
+
+Animals spawn on unoccupied, passable cells. One cell cannot be occupied by two or more animals. Animals also cannot occupy cells used by the snake or hazard tiles.
+
+All animals are **edible**. Eating any animal gives **+1 length**.
+
+| Animal | Size (cells) | Movement (on global tick) | Notes |
+|---|---:|---|---|
+| Mouse | 1x1 | Does not move. | Static prey. |
+| Frog | 1x1 | 50% stay still, 50% jump 1 cell in one of 4 directions to an **unoccupied** passable cell. | If no valid jump target, it stays still. |
+| Rabbit | 1x2 rectangle | Moves to another valid unoccupied 1x2 rectangle where the new **head** cell is adjacent (4-direction) to the old head cell. May rotate. | Chooses randomly among valid moves; stays still if blocked. |
+| Hog | 2x3 rectangle | Does not move. | Static prey, but occupies a large footprint. |
+
+### Animal Rules
+- Animals move on the **global game tick** (same tick clock as the snake).
+- Multi-cell animals (Rabbit, Hog) move/occupy as a single entity; all their cells must be valid.
+- **Rabbit details:** one of its two cells is the head. A move is valid only if both destination cells are inside passable, unoccupied space and the new head is adjacent to the previous head.
+- **Frog details:** direction is chosen from up/down/left/right; it only jumps when the target cell is valid.
+- If a move is invalid/blocked, the animal remains in place for that tick.
+
+## Spawning
+
+- Animals spawn **outside the camera's visible area** (with a small margin).
+- Spawn only on valid cells: passable tile, not occupied by snake, not occupied by another animal.
+- Maintain a population cap (tunable) around the active area.
+- Despawn animals that are far outside the active area around the player (tunable distance).
+- Spawning and despawning are evaluated on ticks/intervals (implementation detail, but must respect occupancy rules).
+
+## Win / Lose / Score
+
+- **Win:** Snake length reaches **20**.
+- **Lose:** Snake hits Rock, Pond, or its own body.
+- **Score/Growth:** Every animal eaten gives **+1 length** (and +1 score).
+- On win or lose, show an end-game overlay with result and score/length, and allow restart.
+
+## UI (MVP)
+
+- HUD: current length, target length (20), score.
+- Game over screen: "You died" + score + restart action.
+- Win screen: "You win" + score + restart action.
+- Optional: pause.
+
+## Development Notes (for AI agents)
+
+- This README is the **gameplay source of truth**. If behavior changes, update this README.
+- Prefer small, testable systems: grid/world data, snake movement, occupancy/spawning, rendering, UI.
+- Keep movement and collision deterministic on the tick.
+- When implementing:
+  - represent positions as grid coordinates (`Vector2i`).
+  - centralize occupancy checks (snake + animals + hazards).
+  - avoid placing/spawning entities on invalid cells.
+- Manual checks to run after changes:
+  - snake moves 1 cell per tick and cannot reverse 180°
+  - camera follows snake across generated chunks
+  - snake dies on rock/pond/self
+  - eating any animal removes it and grows snake by 1
+  - frog/rabbit move only into valid unoccupied cells
+  - win triggers at length 20
+
+## Roadmap
+
+1. **Scaffold:** create `scenes/main.tscn`, set main scene, add base folder structure.
+2. **Core snake:** grid utilities, tick loop, snake movement/input, camera follow.
+3. **Infinite world:** chunked terrain generation/loading (grass/bush/rock/pond).
+4. **Core loop:** collisions, eating/growth, HUD, win/lose/restart.
+5. **Animals:** occupancy manager, spawning/despawning, Mouse/Frog/Rabbit/Hog behaviors.
+6. **Polish/export:** art placeholders/final assets, tuning, Web/Desktop export presets.
