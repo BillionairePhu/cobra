@@ -7,8 +7,8 @@ var world_grid: WorldGrid
 var snake: Snake
 var occupancy: Occupancy
 var game_state: GameState
+var animal_spawner: AnimalSpawner
 var next_direction: Vector2i = GridUtils.RIGHT
-var _next_animal_id: int = 1
 
 @onready var terrain_layer: TileMapLayer = $World/TerrainLayer
 @onready var snake_view: Node2D = $Entities/SnakeView
@@ -24,6 +24,7 @@ func _ready() -> void:
 	snake = Snake.new()
 	occupancy = Occupancy.new()
 	game_state = GameState.new()
+	animal_spawner = AnimalSpawner.new()
 
 	_setup_tileset()
 	game_tick.ticked.connect(_on_ticked)
@@ -58,8 +59,7 @@ func _start_new_game() -> void:
 
 	occupancy.clear()
 	occupancy.set_snake(snake.body)
-	_next_animal_id = 1
-	_spawn_test_animals()
+	animal_spawner.reset(world_seed)
 
 	game_state.reset()
 	end_overlay.hide_overlay()
@@ -115,12 +115,15 @@ func _on_ticked(_tick_index: int) -> void:
 	# 7) Update occupancy.
 	occupancy.set_snake(snake.body)
 
-	# 8) Win check.
+	# 8) Animal movement + spawning/despawning.
+	_sync_camera()
+	animal_spawner.tick(world_grid, occupancy, _get_visible_cell_rect())
+
+	# 9) Win check.
 	if snake.length() >= GameConstants.WIN_LENGTH:
 		_trigger_win()
 		return
 
-	_sync_camera()
 	_render_all()
 	_update_hud()
 
@@ -130,32 +133,6 @@ func _consume_animal(animal_id: int) -> void:
 		return
 	occupancy.remove_animal(animal_id)
 	game_state.add_score(1, snake.length() + 1)
-
-
-func _spawn_test_animals() -> void:
-	# Temporary Phase 5 test prey: static mice placed near start.
-	# Replaced by AnimalSpawner in Phase 6.
-	var offsets: Array[Vector2i] = [
-		Vector2i(3, 0),
-		Vector2i(5, -2),
-		Vector2i(-4, 3),
-		Vector2i(6, 4),
-		Vector2i(-3, -5),
-		Vector2i(2, 6),
-		Vector2i(-6, -1),
-		Vector2i(8, 1),
-	]
-	for offset: Vector2i in offsets:
-		var cell: Vector2i = snake.head() + offset
-		if world_grid.is_hazard(cell) or not occupancy.is_free(cell):
-			continue
-		var animal := Animal.new()
-		animal.id = _next_animal_id
-		_next_animal_id += 1
-		animal.kind = &"mouse"
-		animal.cells = [cell]
-		animal.head = cell
-		occupancy.add_animal(animal)
 
 
 func _trigger_game_over() -> void:
@@ -201,7 +178,8 @@ func _render_terrain() -> void:
 
 func _render_animals() -> void:
 	for child in animals_view.get_children():
-		child.queue_free()
+		animals_view.remove_child(child)
+		child.free()
 
 	for animal: Animal in occupancy.get_animals():
 		for cell: Vector2i in animal.cells:
@@ -215,7 +193,8 @@ func _render_animals() -> void:
 
 func _render_snake() -> void:
 	for child in snake_view.get_children():
-		child.queue_free()
+		snake_view.remove_child(child)
+		child.free()
 
 	for i in range(snake.body.size()):
 		var segment: Vector2i = snake.body[i]

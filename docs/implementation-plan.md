@@ -67,7 +67,7 @@ res://
    - `pause` (`Esc`)
 5. Add `scripts/constants.gd` for shared constants:
    - `CELL_SIZE = Vector2i(32, 32)`
-   - `TICK_SECONDS = 1.0`
+   - `TICK_SECONDS = 0.75`
    - `CHUNK_SIZE = 16`
    - `WIN_LENGTH = 20`
    - `START_LENGTH = 2`
