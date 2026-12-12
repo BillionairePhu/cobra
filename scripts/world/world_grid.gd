@@ -1,6 +1,8 @@
 class_name WorldGrid
 extends RefCounted
 
+const SPAWN_SAFE_RADIUS: int = 4
+
 var world_seed: int = 0
 var _chunks: Dictionary = {}  # Vector2i -> Array[int]
 
@@ -10,11 +12,19 @@ func _init(seed_value: int = 0) -> void:
 
 
 func get_tile(cell: Vector2i) -> GridTypes.TileType:
+	# Keep the starting area clear so the snake and initial entities never spawn on hazards.
+	if _is_spawn_safe_cell(cell):
+		return GridTypes.TileType.GRASS
+
 	var chunk_coord := GridUtils.cell_to_chunk(cell)
 	var chunk := _ensure_chunk(chunk_coord)
 	var local := GridUtils.cell_to_local(cell)
 	var index := local.y * GameConstants.CHUNK_SIZE + local.x
 	return chunk[index] as GridTypes.TileType
+
+
+func _is_spawn_safe_cell(cell: Vector2i) -> bool:
+	return absi(cell.x) <= SPAWN_SAFE_RADIUS and absi(cell.y) <= SPAWN_SAFE_RADIUS
 
 
 func is_passable(cell: Vector2i) -> bool:
@@ -46,7 +56,7 @@ func unload_far_chunks(center_chunk: Vector2i, radius: int) -> void:
 		var dy: int = absi(key.y - center_chunk.y)
 		if dx > radius or dy > radius:
 			to_remove.append(key)
-	for chunk_coord in to_remove:
+	for chunk_coord: Vector2i in to_remove:
 		_chunks.erase(chunk_coord)
 
 

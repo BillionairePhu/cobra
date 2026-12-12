@@ -8,7 +8,6 @@ const RIGHT: Vector2i = Vector2i(1, 0)
 
 const DIRS_4: Array[Vector2i] = [UP, DOWN, LEFT, RIGHT]
 
-
 static func is_reverse(a: Vector2i, b: Vector2i) -> bool:
 	return a != Vector2i.ZERO and a == -b
 

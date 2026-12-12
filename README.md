@@ -25,9 +25,9 @@ res://
   scenes/        # .tscn scenes (main, game, ui, entities)
   scripts/       # .gd scripts (game logic, systems)
   assets/        # sprites, tiles, fonts, audio
-    tiles/
-    sprites/
-    ui/
+	tiles/
+	sprites/
+	ui/
   autoload/      # global singletons (if needed)
 ```
 
