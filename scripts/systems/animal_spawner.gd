@@ -1,5 +1,5 @@
 class_name AnimalSpawner
-extends RefCounted
+extends Node
 
 const MAX_ANIMALS: int = 18
 const SPAWN_ATTEMPTS_PER_TICK: int = 2

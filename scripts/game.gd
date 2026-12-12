@@ -1,33 +1,25 @@
 extends Node2D
 
-const TILE_SOURCE_ID: int = 0
-
 var world_seed: int = 0
-var world_grid: WorldGrid
 var snake: Snake
 var occupancy: Occupancy
 var game_state: GameState
-var animal_spawner: AnimalSpawner
 var next_direction: Vector2i = GridUtils.RIGHT
 
-@onready var terrain_layer: TileMapLayer = $World/TerrainLayer
-@onready var snake_view: Node2D = $Entities/SnakeView
-@onready var animals_view: Node2D = $Entities/Animals
+@onready var world_renderer: WorldRenderer = $WorldRenderer
+@onready var entity_renderer: EntityRenderer = $EntityRenderer
 @onready var camera: Camera2D = $Camera2D
 @onready var game_tick: GameTick = $GameTick
+@onready var animal_spawner: AnimalSpawner = $AnimalSpawner
 @onready var hud = $UI/HUD
 @onready var end_overlay = $UI/EndOverlay
 
 
 func _ready() -> void:
-	world_grid = WorldGrid.new()
 	snake = Snake.new()
 	occupancy = Occupancy.new()
 	game_state = GameState.new()
-	animal_spawner = AnimalSpawner.new()
 
-	_setup_tileset()
-	game_tick.ticked.connect(_on_ticked)
 	_start_new_game()
 
 
@@ -51,8 +43,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _start_new_game() -> void:
 	world_seed = int(Time.get_unix_time_from_system())
-	world_grid.clear()
-	world_grid.world_seed = world_seed
+	world_renderer.reset(world_seed)
 
 	snake.reset(Vector2i.ZERO, GridUtils.RIGHT, GameConstants.START_LENGTH)
 	next_direction = snake.direction
@@ -86,7 +77,7 @@ func _on_ticked(_tick_index: int) -> void:
 	var next_head := snake.next_head()
 
 	# 2) Hazard collision.
-	if world_grid.is_hazard(next_head):
+	if world_renderer.is_hazard(next_head):
 		_trigger_game_over()
 		return
 
@@ -117,7 +108,7 @@ func _on_ticked(_tick_index: int) -> void:
 
 	# 8) Animal movement + spawning/despawning.
 	_sync_camera()
-	animal_spawner.tick(world_grid, occupancy, _get_visible_cell_rect())
+	animal_spawner.tick(world_renderer.world_grid, occupancy, _get_visible_cell_rect())
 
 	# 9) Win check.
 	if snake.length() >= GameConstants.WIN_LENGTH:
@@ -161,49 +152,8 @@ func _sync_camera() -> void:
 
 
 func _render_all() -> void:
-	_render_terrain()
-	_render_animals()
-	_render_snake()
-
-
-func _render_terrain() -> void:
-	terrain_layer.clear()
-	var visible_rect := _get_visible_cell_rect()
-	for y in range(visible_rect.position.y, visible_rect.end.y + 1):
-		for x in range(visible_rect.position.x, visible_rect.end.x + 1):
-			var cell := Vector2i(x, y)
-			var tile_type := world_grid.get_tile(cell)
-			terrain_layer.set_cell(cell, TILE_SOURCE_ID, _atlas_coords_for_tile(tile_type))
-
-
-func _render_animals() -> void:
-	for child in animals_view.get_children():
-		animals_view.remove_child(child)
-		child.free()
-
-	for animal: Animal in occupancy.get_animals():
-		for cell: Vector2i in animal.cells:
-			var rect := ColorRect.new()
-			rect.size = Vector2(GameConstants.CELL_SIZE)
-			rect.position = Vector2(cell.x * GameConstants.CELL_SIZE.x, cell.y * GameConstants.CELL_SIZE.y)
-			rect.color = _color_for_animal(animal.kind)
-			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			animals_view.add_child(rect)
-
-
-func _render_snake() -> void:
-	for child in snake_view.get_children():
-		snake_view.remove_child(child)
-		child.free()
-
-	for i in range(snake.body.size()):
-		var segment: Vector2i = snake.body[i]
-		var rect := ColorRect.new()
-		rect.size = Vector2(GameConstants.CELL_SIZE)
-		rect.position = Vector2(segment.x * GameConstants.CELL_SIZE.x, segment.y * GameConstants.CELL_SIZE.y)
-		rect.color = Color(0.2, 0.85, 0.3) if i == 0 else Color(0.15, 0.65, 0.2)
-		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		snake_view.add_child(rect)
+	world_renderer.render_visible_area(_get_visible_cell_rect())
+	entity_renderer.render_all(snake, occupancy.get_animals())
 
 
 func _get_visible_cell_rect() -> Rect2i:
@@ -222,51 +172,3 @@ func _get_visible_cell_rect() -> Rect2i:
 		floori(bottom_right_world.y / GameConstants.CELL_SIZE.y) + margin
 	)
 	return Rect2i(min_cell, max_cell - min_cell)
-
-
-func _setup_tileset() -> void:
-	var image := Image.create(GameConstants.CELL_SIZE.x * 4, GameConstants.CELL_SIZE.y, false, Image.FORMAT_RGBA8)
-	image.fill_rect(Rect2i(0, 0, GameConstants.CELL_SIZE.x, GameConstants.CELL_SIZE.y), Color(0.36, 0.62, 0.28, 1.0)) # grass
-	image.fill_rect(Rect2i(GameConstants.CELL_SIZE.x, 0, GameConstants.CELL_SIZE.x, GameConstants.CELL_SIZE.y), Color(0.18, 0.45, 0.18, 1.0)) # bush
-	image.fill_rect(Rect2i(GameConstants.CELL_SIZE.x * 2, 0, GameConstants.CELL_SIZE.x, GameConstants.CELL_SIZE.y), Color(0.45, 0.45, 0.48, 1.0)) # rock
-	image.fill_rect(Rect2i(GameConstants.CELL_SIZE.x * 3, 0, GameConstants.CELL_SIZE.x, GameConstants.CELL_SIZE.y), Color(0.22, 0.42, 0.82, 1.0)) # pond
-
-	var texture := ImageTexture.create_from_image(image)
-	var source := TileSetAtlasSource.new()
-	source.texture = texture
-	source.texture_region_size = GameConstants.CELL_SIZE
-	source.create_tile(Vector2i(0, 0))
-	source.create_tile(Vector2i(1, 0))
-	source.create_tile(Vector2i(2, 0))
-	source.create_tile(Vector2i(3, 0))
-
-	var tileset := TileSet.new()
-	tileset.tile_size = GameConstants.CELL_SIZE
-	tileset.add_source(source, TILE_SOURCE_ID)
-	terrain_layer.tile_set = tileset
-
-
-func _atlas_coords_for_tile(tile_type: GridTypes.TileType) -> Vector2i:
-	match tile_type:
-		GridTypes.TileType.GRASS:
-			return Vector2i(0, 0)
-		GridTypes.TileType.BUSH:
-			return Vector2i(1, 0)
-		GridTypes.TileType.ROCK:
-			return Vector2i(2, 0)
-		GridTypes.TileType.POND:
-			return Vector2i(3, 0)
-	return Vector2i(0, 0)
-
-
-func _color_for_animal(kind: StringName) -> Color:
-	match kind:
-		&"mouse":
-			return Color(0.7, 0.7, 0.7)
-		&"frog":
-			return Color(0.2, 0.8, 0.4)
-		&"rabbit":
-			return Color(0.85, 0.75, 0.6)
-		&"hog":
-			return Color(0.6, 0.35, 0.25)
-	return Color(1, 1, 1)

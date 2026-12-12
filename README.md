@@ -16,25 +16,55 @@ Cobra is a 2D grid-based game inspired by the classic Snake game. The player con
 
 > Note: The project is in early setup; scenes/scripts will be added following the plan in this README.
 
-## Project Structure (convention)
-
-Use this layout as the codebase grows:
+## Project Structure
 
 ```text
 res://
-  scenes/        # .tscn scenes (main, game, ui, entities)
-  scripts/       # .gd scripts (game logic, systems)
-  assets/        # sprites, tiles, fonts, audio
+  scenes/
+	main.tscn
+	game.tscn
+	ui/
+	  hud.tscn
+	  end_overlay.tscn
+  scripts/
+	constants.gd
+	game.gd
+	main.gd
+	world/
+	  grid_types.gd
+	  grid_utils.gd
+	  world_generator.gd
+	  world_grid.gd
+	  world_renderer.gd      # attached to WorldRenderer node
+	entities/
+	  animal.gd              # base animal class
+	  mouse_animal.gd
+	  frog_animal.gd
+	  rabbit_animal.gd
+	  hog_animal.gd
+	  snake.gd
+	systems/
+	  game_tick.gd           # uses a Timer child node (global tick)
+	  occupancy.gd
+	  game_state.gd
+	  animal_spawner.gd
+	render/
+	  entity_renderer.gd     # attached to EntityRenderer node
+	ui/
+	  hud.gd
+	  end_overlay.gd
+  assets/
 	tiles/
 	sprites/
 	ui/
-  autoload/      # global singletons (if needed)
 ```
 
 Guidelines:
 - Keep gameplay rules/data separate from rendering where practical (grid logic vs. nodes).
-- Use clear node/script names that match game terms in this README (`Snake`, `AnimalSpawner`, `WorldGrid`, etc.).
-- Do not hardcode gameplay constants in multiple places; keep shared constants in one script/resource.
+- `WorldRenderer` owns terrain/map rendering; `EntityRenderer` owns snake/animal rendering.
+- `Game` (`scripts/game.gd`) orchestrates input, tick flow, rules, and UI.
+- Do not hardcode gameplay constants in multiple places; keep shared constants in `scripts/constants.gd`.
+
 
 ## Core Gameplay
 

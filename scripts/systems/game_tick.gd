@@ -3,42 +3,36 @@ extends Node
 
 signal ticked(tick_index: int)
 
-@export var tick_seconds: float = GameConstants.TICK_SECONDS
 @export var autostart: bool = false
 
 var tick_index: int = 0
-var _timer: Timer
+
+@onready var _timer: Timer = $Timer
 
 
 func _ready() -> void:
-	_timer = Timer.new()
-	_timer.wait_time = tick_seconds
+	_timer.wait_time = GameConstants.TICK_SECONDS
 	_timer.one_shot = false
-	_timer.timeout.connect(_on_timeout)
-	add_child(_timer)
 	if autostart:
 		start()
 
 
 func start() -> void:
-	_timer.wait_time = tick_seconds
+	_timer.wait_time = GameConstants.TICK_SECONDS
 	_timer.paused = false
 	_timer.start()
 
 
 func pause() -> void:
-	if _timer != null:
-		_timer.paused = true
+	_timer.paused = true
 
 
 func resume() -> void:
-	if _timer != null:
-		_timer.paused = false
+	_timer.paused = false
 
 
 func stop() -> void:
-	if _timer != null:
-		_timer.stop()
+	_timer.stop()
 
 
 func reset() -> void:
@@ -47,7 +41,7 @@ func reset() -> void:
 
 
 func is_running() -> bool:
-	return _timer != null and not _timer.is_stopped() and not _timer.paused
+	return not _timer.is_stopped() and not _timer.paused
 
 
 func _on_timeout() -> void:

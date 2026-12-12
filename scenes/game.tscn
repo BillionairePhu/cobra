@@ -1,30 +1,44 @@
-[gd_scene format=3 uid="uid://oo8wyn203h0r"]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" uid="uid://dv70el0blvljs" path="res://scripts/game.gd" id="1_game"]
-[ext_resource type="Script" uid="uid://d4d0p3b33bkgu" path="res://scripts/systems/game_tick.gd" id="2_tick"]
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/systems/game_tick.gd" id="2_tick"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/end_overlay.tscn" id="4_end"]
+[ext_resource type="Script" path="res://scripts/world/world_renderer.gd" id="5_world"]
+[ext_resource type="Script" path="res://scripts/systems/animal_spawner.gd" id="6_spawner"]
+[ext_resource type="Script" path="res://scripts/render/entity_renderer.gd" id="7_renderer"]
 
-[node name="Game" type="Node2D" unique_id=1243461715]
+[node name="Game" type="Node2D"]
 script = ExtResource("1_game")
 
-[node name="World" type="Node2D" parent="." unique_id=1836365196]
+[node name="WorldRenderer" type="Node2D" parent="."]
+script = ExtResource("5_world")
 
-[node name="TerrainLayer" type="TileMapLayer" parent="World" unique_id=1756510161]
+[node name="TerrainLayer" type="TileMapLayer" parent="WorldRenderer"]
 
-[node name="Entities" type="Node2D" parent="." unique_id=1186369666]
+[node name="EntityRenderer" type="Node2D" parent="."]
+script = ExtResource("7_renderer")
 
-[node name="Animals" type="Node2D" parent="Entities" unique_id=592773040]
+[node name="Animals" type="Node2D" parent="EntityRenderer"]
 
-[node name="SnakeView" type="Node2D" parent="Entities" unique_id=1897523641]
+[node name="SnakeView" type="Node2D" parent="EntityRenderer"]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1956728804]
+[node name="Camera2D" type="Camera2D" parent="."]
 
-[node name="GameTick" type="Node" parent="." unique_id=1433429648]
+[node name="GameTick" type="Node" parent="."]
 script = ExtResource("2_tick")
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=2118695830]
+[node name="Timer" type="Timer" parent="GameTick"]
+wait_time = 1.0
 
-[node name="HUD" parent="UI" unique_id=353426828 instance=ExtResource("3_hud")]
+[node name="AnimalSpawner" type="Node" parent="."]
+script = ExtResource("6_spawner")
 
-[node name="EndOverlay" parent="UI" unique_id=1123830792 instance=ExtResource("4_end")]
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="UI" instance=ExtResource("3_hud")]
+
+[node name="EndOverlay" parent="UI" instance=ExtResource("4_end")]
+
+[connection signal="timeout" from="GameTick/Timer" to="GameTick" method="_on_timeout"]
+[connection signal="ticked" from="GameTick" to="." method="_on_ticked"]
