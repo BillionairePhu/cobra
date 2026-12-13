@@ -6,6 +6,10 @@ var occupancy: Occupancy
 var game_state: GameState
 var next_direction: Vector2i = GridUtils.RIGHT
 
+var _camera_from: Vector2 = Vector2.ZERO
+var _camera_to: Vector2 = Vector2.ZERO
+var _camera_progress: float = 1.0
+
 @onready var world_renderer: WorldRenderer = $WorldRenderer
 @onready var entity_renderer: EntityRenderer = $EntityRenderer
 @onready var camera: Camera2D = $Camera2D
@@ -21,6 +25,15 @@ func _ready() -> void:
 	game_state = GameState.new()
 
 	_start_new_game()
+
+
+func _process(delta: float) -> void:
+	if _camera_progress >= 1.0:
+		return
+
+	var duration := maxf(GameConstants.TICK_SECONDS, 0.001)
+	_camera_progress = minf(_camera_progress + delta / duration, 1.0)
+	camera.position = _camera_from.lerp(_camera_to, _camera_progress)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,8 +70,8 @@ func _start_new_game() -> void:
 	_update_hud()
 
 	game_tick.reset()
-	_sync_camera()
-	_render_all()
+	_sync_camera(true)
+	_render_all(true)
 	game_tick.start()
 
 
@@ -138,7 +151,6 @@ func _trigger_win() -> void:
 	game_state.win(snake.length())
 	end_overlay.show_result("You win!", game_state.score, snake.length())
 	_update_hud()
-	_sync_camera()
 	_render_all()
 
 
@@ -146,14 +158,25 @@ func _update_hud() -> void:
 	hud.update_hud(game_state.score, snake.length(), GameConstants.WIN_LENGTH)
 
 
-func _sync_camera() -> void:
+func _sync_camera(snap: bool = false) -> void:
 	var head_pos := snake.head()
-	camera.position = Vector2(head_pos.x * GameConstants.CELL_SIZE.x, head_pos.y * GameConstants.CELL_SIZE.y) + Vector2(GameConstants.CELL_SIZE) / 2.0
+	var target := Vector2(head_pos.x * GameConstants.CELL_SIZE.x, head_pos.y * GameConstants.CELL_SIZE.y) + Vector2(GameConstants.CELL_SIZE) / 2.0
+
+	if snap:
+		camera.position = target
+		_camera_from = target
+		_camera_to = target
+		_camera_progress = 1.0
+		return
+
+	_camera_from = camera.position
+	_camera_to = target
+	_camera_progress = 0.0
 
 
-func _render_all() -> void:
+func _render_all(snap: bool = false) -> void:
 	world_renderer.render_visible_area(_get_visible_cell_rect())
-	entity_renderer.render_all(snake, occupancy.get_animals())
+	entity_renderer.render_all(snake, occupancy.get_animals(), snap)
 
 
 func _get_visible_cell_rect() -> Rect2i:
