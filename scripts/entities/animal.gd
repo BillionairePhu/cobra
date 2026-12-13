@@ -1,5 +1,5 @@
 class_name Animal
-extends RefCounted
+extends Node2D
 
 const KIND_MOUSE: StringName = &"mouse"
 const KIND_FROG: StringName = &"frog"
@@ -14,6 +14,12 @@ var head: Vector2i = Vector2i.ZERO
 
 func occupies(cell: Vector2i) -> bool:
 	return cells.has(cell)
+
+
+func set_footprint(new_cells: Array[Vector2i], new_head: Vector2i) -> void:
+	cells = new_cells
+	head = new_head
+	queue_redraw()
 
 
 func tick_move(_world_grid: WorldGrid, _occupancy: Occupancy, _rng: RandomNumberGenerator) -> Dictionary:
@@ -35,3 +41,12 @@ static func is_footprint_valid(world_grid: WorldGrid, occupancy: Occupancy, cand
 		if not occupancy.is_free_for_animal(cell, ignore_animal_id):
 			return false
 	return true
+
+
+# Draws every cell of the footprint. Concrete animals call this from _draw()
+# with their own colour (or draw their own shapes entirely).
+func _draw_footprint(color: Color) -> void:
+	var cell_size := Vector2(GameConstants.CELL_SIZE)
+	for cell: Vector2i in cells:
+		var origin := Vector2(cell.x * cell_size.x, cell.y * cell_size.y)
+		draw_rect(Rect2(origin, cell_size), color)

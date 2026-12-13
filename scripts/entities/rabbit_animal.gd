@@ -6,6 +6,10 @@ func _init() -> void:
 	kind = KIND_RABBIT
 
 
+func _draw() -> void:
+	_draw_footprint(Color(0.85, 0.75, 0.6))
+
+
 func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGenerator) -> Dictionary:
 	var candidate_moves: Array[Dictionary] = []
 

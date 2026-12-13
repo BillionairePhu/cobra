@@ -35,6 +35,7 @@ func _spawn_random(world_grid: WorldGrid, occupancy: Occupancy, visible_rect: Re
 		if animal == null:
 			continue
 		if not Animal.is_footprint_valid(world_grid, occupancy, animal.cells, -1):
+			animal.free()
 			continue
 
 		animal.id = next_id
@@ -96,6 +97,7 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 			animal.head = anchor
 
 	if animal.cells.is_empty():
+		animal.free()
 		return null
 	return animal
 
@@ -139,8 +141,7 @@ func _move_animals(world_grid: WorldGrid, occupancy: Occupancy) -> void:
 
 func _apply_move(occupancy: Occupancy, animal: Animal, new_cells: Array[Vector2i], new_head: Vector2i) -> void:
 	occupancy.remove_animal(animal.id)
-	animal.cells = new_cells
-	animal.head = new_head
+	animal.set_footprint(new_cells, new_head)
 	occupancy.add_animal(animal)
 
 

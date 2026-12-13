@@ -1,7 +1,6 @@
 extends Node2D
 
 var world_seed: int = 0
-var snake: Snake
 var occupancy: Occupancy
 var game_state: GameState
 var next_direction: Vector2i = GridUtils.RIGHT
@@ -10,8 +9,9 @@ var _camera_from: Vector2 = Vector2.ZERO
 var _camera_to: Vector2 = Vector2.ZERO
 var _camera_progress: float = 1.0
 
-@onready var world_renderer: WorldRenderer = $WorldRenderer
-@onready var entity_renderer: EntityRenderer = $EntityRenderer
+@onready var world: World = $World
+@onready var animal_queue: AnimalQueue = $Entities/AnimalQueue
+@onready var snake: Snake = $Entities/Snake
 @onready var camera: Camera2D = $Camera2D
 @onready var game_tick: GameTick = $GameTick
 @onready var animal_spawner: AnimalSpawner = $AnimalSpawner
@@ -20,7 +20,6 @@ var _camera_progress: float = 1.0
 
 
 func _ready() -> void:
-	snake = Snake.new()
 	occupancy = Occupancy.new()
 	game_state = GameState.new()
 
@@ -56,7 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _start_new_game() -> void:
 	world_seed = int(Time.get_unix_time_from_system())
-	world_renderer.reset(world_seed)
+	world.reset(world_seed)
 
 	snake.reset(Vector2i.ZERO, GridUtils.RIGHT, GameConstants.START_LENGTH)
 	next_direction = snake.direction
@@ -90,7 +89,7 @@ func _on_ticked(_tick_index: int) -> void:
 	var next_head := snake.next_head()
 
 	# 2) Hazard collision.
-	if world_renderer.is_hazard(next_head):
+	if world.is_hazard(next_head):
 		_trigger_game_over()
 		return
 
@@ -121,7 +120,7 @@ func _on_ticked(_tick_index: int) -> void:
 
 	# 8) Animal movement + spawning/despawning.
 	_sync_camera()
-	animal_spawner.tick(world_renderer.world_grid, occupancy, _get_visible_cell_rect())
+	animal_spawner.tick(world.world_grid, occupancy, _get_visible_cell_rect())
 
 	# 9) Win check.
 	if snake.length() >= GameConstants.WIN_LENGTH:
@@ -175,8 +174,9 @@ func _sync_camera(snap: bool = false) -> void:
 
 
 func _render_all(snap: bool = false) -> void:
-	world_renderer.render_visible_area(_get_visible_cell_rect())
-	entity_renderer.render_all(snake, occupancy.get_animals(), snap)
+	world.render_visible_area(_get_visible_cell_rect())
+	animal_queue.render_animals(occupancy.get_animals())
+	snake.sync(snap)
 
 
 func _get_visible_cell_rect() -> Rect2i:

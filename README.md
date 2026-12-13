@@ -23,6 +23,7 @@ res://
   scenes/
 	main.tscn
 	game.tscn
+	snake.tscn
 	ui/
 	  hud.tscn
 	  end_overlay.tscn
@@ -35,7 +36,7 @@ res://
 	  grid_utils.gd
 	  world_generator.gd
 	  world_grid.gd
-	  world_renderer.gd      # attached to WorldRenderer node
+	  world.gd               # attached to World node
 	entities/
 	  animal.gd              # base animal class
 	  mouse_animal.gd
@@ -49,7 +50,7 @@ res://
 	  game_state.gd
 	  animal_spawner.gd
 	render/
-	  entity_renderer.gd     # attached to EntityRenderer node
+	  animal_queue.gd        # attached to AnimalQueue node
 	ui/
 	  hud.gd
 	  end_overlay.gd
@@ -61,8 +62,8 @@ res://
 
 Guidelines:
 - Keep gameplay rules/data separate from rendering where practical (grid logic vs. nodes).
-- `WorldRenderer` owns terrain/map rendering; `EntityRenderer` owns snake/animal rendering.
-- Snake sprites are scene nodes under `EntityRenderer/SnakeView` (`Head`, `Body/Template`, `Tail`). `Body/Template` is the authored body sprite; `EntityRenderer` clones it at runtime to cover up to `WIN_LENGTH - 1` body pieces.
+- `World` owns terrain/map rendering. Snake and animals render themselves: each concrete `*_animal.gd` draws its own footprint via `_draw()`, and `AnimalQueue` parents spawned animal nodes and frees despawned ones.
+- The snake owns its own model and rendering: `scripts/entities/snake.gd` is attached to the `scenes/snake.tscn` root (`Head`, `Body/Template`, `Tail`). `game.tscn` instances that scene under `Entities/Snake`. `Body/Template` is the authored body sprite; the snake clones it at runtime to cover up to `WIN_LENGTH - 1` body pieces.
 - `Game` (`scripts/game.gd`) orchestrates input, tick flow, rules, and UI.
 - Do not hardcode gameplay constants in multiple places; keep shared constants in `scripts/constants.gd`.
 

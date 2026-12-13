@@ -111,7 +111,7 @@ res://
 **Data model**
 ```gdscript
 class_name Snake
-extends RefCounted
+extends Node2D   # scene root of scenes/snake.tscn; also owns its rendering
 
 var body: Array[Vector2i] = []      # index 0 = head
 var direction: Vector2i = Vector2i.RIGHT
@@ -184,8 +184,12 @@ Game (Node2D, game.gd)
   World (Node2D)
     TerrainLayer (TileMapLayer)
   Entities (Node2D)
-    Animals (Node2D)
-    SnakeView (Node2D)
+    AnimalQueue (Node2D, animal_queue.gd)
+    Snake (instance of scenes/snake.tscn)
+      Head (Sprite2D)
+      Body (Node2D)
+        Template (Sprite2D)
+      Tail (Sprite2D)
   Camera2D
   GameTick
   UI (CanvasLayer)
@@ -262,7 +266,7 @@ Game (Node2D, game.gd)
 **Data model**
 ```gdscript
 class_name Animal
-extends RefCounted
+extends Node2D   # renders itself; each concrete animal overrides _draw()
 
 var id: int
 var kind: StringName                  # &"mouse", &"frog", &"rabbit", &"hog"

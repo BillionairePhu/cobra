@@ -1,4 +1,4 @@
-class_name WorldRenderer
+class_name World
 extends Node2D
 
 const TILE_SOURCE_ID: int = 0

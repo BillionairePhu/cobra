@@ -4,53 +4,25 @@
 [ext_resource type="Script" uid="uid://d4d0p3b33bkgu" path="res://scripts/systems/game_tick.gd" id="2_tick"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/end_overlay.tscn" id="4_end"]
-[ext_resource type="Script" uid="uid://n4ts7scalvwi" path="res://scripts/world/world_renderer.gd" id="5_world"]
+[ext_resource type="Script" uid="uid://n4ts7scalvwi" path="res://scripts/world/world.gd" id="5_world"]
 [ext_resource type="Script" uid="uid://bta222hwomof4" path="res://scripts/systems/animal_spawner.gd" id="6_spawner"]
-[ext_resource type="Script" uid="uid://b1nox43xljn6m" path="res://scripts/render/entity_renderer.gd" id="7_renderer"]
-[ext_resource type="Texture2D" uid="uid://cgy3g7qi4is3a" path="res://assets/sprites/snake_head.png" id="8_head"]
-[ext_resource type="Texture2D" uid="uid://bmae7n3wnaqhm" path="res://assets/sprites/snake_body_straight.png" id="9_body"]
-[ext_resource type="Texture2D" uid="uid://bf5qwm6thqg7t" path="res://assets/sprites/snake_tail.png" id="10_tail"]
-[ext_resource type="Shader" uid="uid://c6uvyslsi777y" path="res://shaders/radial_reveal.gdshader" id="11_reveal"]
-
-[sub_resource type="ShaderMaterial" id="1_neck"]
-shader = ExtResource("11_reveal")
-shader_parameter/reveal = 1.0
-shader_parameter/center = Vector2(1, 0.5)
-shader_parameter/cut = 0.5
-shader_parameter/cut_axis = 1
+[ext_resource type="Script" uid="uid://b1nox43xljn6m" path="res://scripts/render/animal_queue.gd" id="7_renderer"]
+[ext_resource type="PackedScene" path="res://scenes/snake.tscn" id="8_snake"]
 
 [node name="Game" type="Node2D" unique_id=166701379]
 script = ExtResource("1_game")
 
-[node name="WorldRenderer" type="Node2D" parent="." unique_id=548411108]
+[node name="World" type="Node2D" parent="." unique_id=548411108]
 script = ExtResource("5_world")
 
-[node name="TerrainLayer" type="TileMapLayer" parent="WorldRenderer" unique_id=1315581884]
+[node name="TerrainLayer" type="TileMapLayer" parent="World" unique_id=1315581884]
 
-[node name="EntityRenderer" type="Node2D" parent="." unique_id=1810758426]
+[node name="Entities" type="Node2D" parent="." unique_id=1810758426]
+
+[node name="AnimalQueue" type="Node2D" parent="Entities" unique_id=1194937869]
 script = ExtResource("7_renderer")
 
-[node name="AnimalView" type="Node2D" parent="EntityRenderer" unique_id=1194937869]
-
-[node name="SnakeView" type="Node2D" parent="EntityRenderer" unique_id=735437345]
-
-[node name="Head" type="Sprite2D" parent="EntityRenderer/SnakeView" unique_id=89472129]
-z_index = 2
-texture_filter = 1
-texture = ExtResource("8_head")
-
-[node name="Body" type="Node2D" parent="EntityRenderer/SnakeView" unique_id=460468047]
-
-[node name="Template" type="Sprite2D" parent="EntityRenderer/SnakeView/Body" unique_id=1430218869]
-visible = false
-texture_filter = 1
-material = SubResource("1_neck")
-texture = ExtResource("9_body")
-
-[node name="Tail" type="Sprite2D" parent="EntityRenderer/SnakeView" unique_id=2054331673]
-z_index = 1
-texture_filter = 1
-texture = ExtResource("10_tail")
+[node name="Snake" parent="Entities" instance=ExtResource("8_snake")]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1511255112]
 
