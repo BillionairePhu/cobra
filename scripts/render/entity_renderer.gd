@@ -1,11 +1,8 @@
 class_name EntityRenderer
 extends Node2D
 
-const HEAD_TEXTURE: Texture2D = preload("res://assets/sprites/snake_head.png")
 const STRAIGHT_TEXTURE: Texture2D = preload("res://assets/sprites/snake_body_straight.png")
 const CORNER_TEXTURE: Texture2D = preload("res://assets/sprites/snake_body_corner.png")
-const TAIL_TEXTURE: Texture2D = preload("res://assets/sprites/snake_tail.png")
-const REVEAL_SHADER: Shader = preload("res://shaders/radial_reveal.gdshader")
 
 # The corner sprite connects its right edge to its bottom edge at rotation 0.
 const CORNER_OPEN_DIR_A: Vector2i = Vector2i.DOWN
@@ -15,12 +12,13 @@ const CORNER_OPEN_DIR_B: Vector2i = Vector2i.RIGHT
 const TAIL_TURN_START: float = 0.65
 
 
-@onready var animals_view: Node2D = $Animals
-@onready var snake_view: Node2D = $SnakeView
+@onready var animals_view: Node2D = $AnimalView
+@onready var _head_sprite: Sprite2D = $SnakeView/Head
+@onready var _tail_sprite: Sprite2D = $SnakeView/Tail
+@onready var _body_root: Node2D = $SnakeView/Body
+@onready var _body_template: Sprite2D = $SnakeView/Body/Template
 
 var _body_sprites: Array[Sprite2D] = []
-var _head_sprite: Sprite2D
-var _tail_sprite: Sprite2D
 var _neck_material: ShaderMaterial
 var _tail_material: ShaderMaterial
 
@@ -41,7 +39,33 @@ var _has_pose: bool = false
 
 
 func _ready() -> void:
-	_ensure_sprites()
+	_neck_material = _body_template.material as ShaderMaterial
+	if _neck_material == null:
+		push_error("SnakeView/Body/Template needs the reveal ShaderMaterial.")
+		return
+
+	# The authored template doubles as the first body piece (the neck). Later
+	# pieces are cloned from it as the snake grows.
+	_body_sprites = [_body_template]
+
+	_tail_material = ShaderMaterial.new()
+	_tail_material.shader = _neck_material.shader
+	_tail_material.set_shader_parameter("reveal", 1.0)
+
+
+# Adds cloned body sprites until `count` pieces can be shown. Clones are plain
+# Sprite2Ds that copy the template's texture and filter settings; their
+# material is cleared because only the neck and tail pieces use shaders.
+func _ensure_body_sprites(count: int) -> void:
+	var required := mini(count, GameConstants.WIN_LENGTH - 1)
+	while _body_sprites.size() < required:
+		var clone := _body_template.duplicate() as Sprite2D
+		clone.name = "Piece%d" % (_body_sprites.size() + 1)
+		clone.owner = null
+		clone.material = null
+		clone.visible = false
+		_body_root.add_child(clone)
+		_body_sprites.append(clone)
 
 
 func _process(delta: float) -> void:
@@ -72,14 +96,13 @@ func render_animals(animals: Array[Animal]) -> void:
 
 
 func sync_snake(snake: Snake, snap: bool = false) -> void:
-	_ensure_sprites()
-
 	var body: Array[Vector2i] = snake.body
 	var count := body.size()
-	if count == 0:
+	if count == 0 or _neck_material == null:
 		return
 
-	_ensure_body_sprites(count - 1)
+	var piece_count := mini(count - 1, GameConstants.WIN_LENGTH - 1)
+	_ensure_body_sprites(piece_count)
 
 	var new_tail_cell: Vector2i = body[count - 1]
 	var old_tail_cell: Vector2i = new_tail_cell if (snap or not _has_pose) else _tail_cell
@@ -88,7 +111,7 @@ func sync_snake(snake: Snake, snap: bool = false) -> void:
 	# window over the path, all interior cells stay put; only the cell behind
 	# the head is added and the old tail cell is dropped. This keeps corners
 	# exactly where they belong instead of sliding through the cell.
-	for j in range(count - 1):
+	for j in range(piece_count):
 		var i := j + 1
 		var sprite := _body_sprites[j]
 		sprite.visible = true
@@ -97,24 +120,23 @@ func sync_snake(snake: Snake, snap: bool = false) -> void:
 		sprite.texture = _body_texture(body, i, old_tail_cell)
 		sprite.rotation = _body_rotation(body, i, old_tail_cell)
 
-	for j in range(count - 1, _body_sprites.size()):
+	for j in range(piece_count, _body_sprites.size()):
 		_body_sprites[j].visible = false
 
 	_neck_is_corner = count >= 2 and _is_corner(body, 1, old_tail_cell)
-	if not _body_sprites.is_empty():
-		var neck_center := Vector2(1.0, 0.5)
-		if _neck_is_corner:
-			var neck_next_dir := _next_dir(body, 1, old_tail_cell)
-			var neck_axis := _corner_body_axis(body[0] - body[1], neck_next_dir)
-			neck_center = Vector2(1.0, 0.5) if neck_axis == 0 else Vector2(0.5, 1.0)
-		_neck_material.set_shader_parameter("center", neck_center)
-		_neck_material.set_shader_parameter("cut", 0.5)
-		_body_sprites[0].material = _neck_material
+	var neck_center := Vector2(1.0, 0.5)
+	if _neck_is_corner:
+		var neck_next_dir := _next_dir(body, 1, old_tail_cell)
+		var neck_axis := _corner_body_axis(body[0] - body[1], neck_next_dir)
+		neck_center = Vector2(1.0, 0.5) if neck_axis == 0 else Vector2(0.5, 1.0)
+	_neck_material.set_shader_parameter("center", neck_center)
+	_neck_material.set_shader_parameter("cut", 0.5)
+	_body_sprites[0].material = _neck_material
 
 	# The tail cell can be a corner when the tail is retracting around a bend.
 	# Its arm toward the vacated cell is cut away as the tail slides in.
-	var last_sprite_index := count - 2
-	_tail_is_corner = count >= 2 and _is_corner(body, count - 1, old_tail_cell)
+	var last_sprite_index := piece_count - 1
+	_tail_is_corner = count >= 2 and last_sprite_index >= 0 and _is_corner(body, count - 1, old_tail_cell)
 	_neck_is_tail = last_sprite_index == 0
 	if _tail_is_corner:
 		var last_prev_dir := body[count - 2] - body[count - 1]
@@ -148,12 +170,10 @@ func sync_snake(snake: Snake, snap: bool = false) -> void:
 	_tail_to_pos = _cell_center(new_tail_cell)
 	_tail_to_rot = tail_rot
 
-	_head_sprite.texture = HEAD_TEXTURE
 	_head_sprite.visible = true
 	_head_sprite.position = _head_from_pos
 	_head_sprite.rotation = _head_from_rot
 
-	_tail_sprite.texture = TAIL_TEXTURE
 	_tail_sprite.visible = true
 	_tail_sprite.position = _tail_from_pos
 	_tail_sprite.rotation = _tail_from_rot
@@ -195,43 +215,6 @@ func _apply_reveal(progress: float) -> void:
 			_neck_material.set_shader_parameter("cut", cut)
 		else:
 			_tail_material.set_shader_parameter("cut", cut)
-
-
-func _ensure_sprites() -> void:
-	if _head_sprite == null:
-		_head_sprite = _make_sprite(HEAD_TEXTURE)
-		_head_sprite.z_index = 2
-
-	if _tail_sprite == null:
-		_tail_sprite = _make_sprite(TAIL_TEXTURE)
-		_tail_sprite.z_index = 1
-
-	if _neck_material == null:
-		_neck_material = ShaderMaterial.new()
-		_neck_material.shader = REVEAL_SHADER
-
-	if _tail_material == null:
-		_tail_material = ShaderMaterial.new()
-		_tail_material.shader = REVEAL_SHADER
-		_tail_material.set_shader_parameter("reveal", 1.0)
-
-
-func _ensure_body_sprites(count: int) -> void:
-	while _body_sprites.size() < count:
-		var sprite := _make_sprite(STRAIGHT_TEXTURE)
-		if _body_sprites.is_empty():
-			# The piece directly behind the head is the neck corner.
-			sprite.material = _neck_material
-		_body_sprites.append(sprite)
-
-
-func _make_sprite(texture: Texture2D) -> Sprite2D:
-	var sprite := Sprite2D.new()
-	sprite.centered = true
-	sprite.texture = texture
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	snake_view.add_child(sprite)
-	return sprite
 
 
 func _cell_center(cell: Vector2i) -> Vector2:

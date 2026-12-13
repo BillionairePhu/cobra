@@ -62,6 +62,7 @@ res://
 Guidelines:
 - Keep gameplay rules/data separate from rendering where practical (grid logic vs. nodes).
 - `WorldRenderer` owns terrain/map rendering; `EntityRenderer` owns snake/animal rendering.
+- Snake sprites are scene nodes under `EntityRenderer/SnakeView` (`Head`, `Body/Template`, `Tail`). `Body/Template` is the authored body sprite; `EntityRenderer` clones it at runtime to cover up to `WIN_LENGTH - 1` body pieces.
 - `Game` (`scripts/game.gd`) orchestrates input, tick flow, rules, and UI.
 - Do not hardcode gameplay constants in multiple places; keep shared constants in `scripts/constants.gd`.
 
