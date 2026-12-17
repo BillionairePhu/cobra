@@ -284,9 +284,9 @@ var head: Vector2i = Vector2i.ZERO   # used by rabbit
    - despawns animals far outside active radius.
 3. Implement behaviors (global tick):
    - **Mouse (1x1):** no movement.
-   - **Hog (2x3):** no movement, edible.
+   - **Hog (1x2):** no movement, edible; occupies both cells as one entity.
    - **Frog (1x1):** 50% stay; 50% pick random valid 4-dir jump to unoccupied passable cell.
-   - **Rabbit (1x2):** choose random valid move where new head is adjacent (4-dir) to old head; body may rotate; both cells must be valid; else stay.
+   - **Rabbit (1x1):** has a facing direction and vision of 3 cells ahead; Rock or Bush blocks vision unless the rabbit is standing in a Bush. If it sees the snake, it turns to a free adjacent direction (not its current facing) and moves 1 cell; otherwise it stays still.
 4. Movement validation:
    - remove/mask self occupancy before validating destination.
    - apply move atomically.
@@ -296,7 +296,7 @@ var head: Vector2i = Vector2i.ZERO   # used by rabbit
 
 **Edge cases**
 - Do not spawn on invalid or occupied cells.
-- Multi-cell move is all-or-nothing.
+- Hog footprint is all-or-nothing when spawning/occupying/eating.
 - Tick order: resolve snake first, then animal movement (or choose and document one order; keep consistent).
 
 **Acceptance**

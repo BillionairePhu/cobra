@@ -86,7 +86,7 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 		Animal.KIND_RABBIT:
 			animal = RabbitAnimal.new()
 			animal.head = anchor
-			animal.cells = _make_rabbit_cells(anchor, GridUtils.RIGHT)
+			animal.cells = [anchor]
 		Animal.KIND_HOG:
 			animal = HogAnimal.new()
 			animal.head = anchor
@@ -154,13 +154,8 @@ func _to_vector2i_array(value: Variant) -> Array[Vector2i]:
 	return result
 
 
-func _make_rabbit_cells(head: Vector2i, body_dir: Vector2i) -> Array[Vector2i]:
-	return [head, head + body_dir]
-
-
 func _make_hog_cells(anchor: Vector2i) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
-	for y in range(3):
-		for x in range(2):
-			cells.append(anchor + Vector2i(x, y))
+	for y in range(2):
+		cells.append(anchor + Vector2i(0, y))
 	return cells

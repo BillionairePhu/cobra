@@ -1,6 +1,10 @@
 class_name RabbitAnimal
 extends Animal
 
+const VISION_CELLS: int = 3
+
+var facing: Vector2i = GridUtils.RIGHT
+
 
 func _init() -> void:
 	kind = KIND_RABBIT
@@ -10,29 +14,38 @@ func _draw() -> void:
 	_draw_footprint(Color(0.85, 0.75, 0.6))
 
 
+func sees_snake(world_grid: WorldGrid, occupancy: Occupancy) -> bool:
+	var in_bush := world_grid.get_tile(head) == GridTypes.TileType.BUSH
+	for step in range(1, VISION_CELLS + 1):
+		var cell := head + facing * step
+		var tile := world_grid.get_tile(cell)
+		if tile == GridTypes.TileType.ROCK:
+			break
+		if tile == GridTypes.TileType.BUSH and not in_bush:
+			break
+		if occupancy.is_snake_occupied(cell):
+			return true
+	return false
+
+
 func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGenerator) -> Dictionary:
-	var candidate_moves: Array[Dictionary] = []
-
-	for dir: Vector2i in GridUtils.DIRS_4:
-		var new_head: Vector2i = head + dir
-		for body_dir: Vector2i in GridUtils.DIRS_4:
-			var body_cell: Vector2i = new_head + body_dir
-			if body_cell == new_head:
-				continue
-
-			var new_cells: Array[Vector2i] = [new_head, body_cell]
-			if not Animal.is_footprint_valid(world_grid, occupancy, new_cells, id):
-				continue
-
-			candidate_moves.append({"head": new_head, "cells": new_cells})
-
-	if candidate_moves.is_empty():
+	if not sees_snake(world_grid, occupancy):
 		return {}
 
-	var pick: Dictionary = candidate_moves[rng.randi_range(0, candidate_moves.size() - 1)]
-	var new_head: Vector2i = pick["head"]
-	var new_cells: Array[Vector2i] = []
-	for value: Variant in (pick["cells"] as Array):
-		new_cells.append(value as Vector2i)
+	var free_directions: Array[Vector2i] = []
+	for dir: Vector2i in GridUtils.DIRS_4:
+		if dir == facing:
+			continue
+		var target: Vector2i = head + dir
+		var target_cells: Array[Vector2i] = [target]
+		if Animal.is_footprint_valid(world_grid, occupancy, target_cells, id):
+			free_directions.append(dir)
 
+	if free_directions.is_empty():
+		return {}
+
+	var chosen: Vector2i = free_directions[rng.randi_range(0, free_directions.size() - 1)]
+	facing = chosen
+	var new_head: Vector2i = head + chosen
+	var new_cells: Array[Vector2i] = [new_head]
 	return {"head": new_head, "cells": new_cells}
