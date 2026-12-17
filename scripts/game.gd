@@ -17,6 +17,8 @@ var _camera_progress: float = 1.0
 @onready var animal_spawner: AnimalSpawner = $AnimalSpawner
 @onready var hud = $UI/HUD
 @onready var end_overlay = $UI/EndOverlay
+@onready var end_game_sfx: AudioStreamPlayer = $EndGameSFX
+@onready var on_turn_sfx: AudioStreamPlayer = $OnTurnSFX
 
 
 func _ready() -> void:
@@ -72,6 +74,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _start_new_game() -> void:
+	end_game_sfx.stop()
+	on_turn_sfx.stop()
 	world_seed = int(Time.get_unix_time_from_system())
 	world.reset(world_seed)
 
@@ -103,6 +107,7 @@ func _on_ticked(_tick_index: int) -> void:
 		return
 
 	# 1) Read buffered input direction.
+	var previous_direction := snake.direction
 	snake.set_direction(next_direction)
 	var next_head := snake.next_head()
 
@@ -131,6 +136,8 @@ func _on_ticked(_tick_index: int) -> void:
 
 	# 6) Advance snake.
 	snake.advance(eaten_animal_id != -1)
+	if snake.direction != previous_direction:
+		on_turn_sfx.play()
 	next_direction = snake.direction
 
 	# 7) Update occupancy.
@@ -159,6 +166,7 @@ func _consume_animal(animal_id: int) -> void:
 func _trigger_game_over() -> void:
 	game_tick.stop()
 	game_state.lose(snake.length())
+	end_game_sfx.play()
 	end_overlay.show_result("You died", game_state.score, snake.length())
 	_update_hud()
 
