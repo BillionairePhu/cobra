@@ -20,11 +20,11 @@ void fragment() {
 	vec4 skin = texture(body_tex, vec2(u, UV.y));
 	vec4 curve = texture(curve_tex, curve_data.xy);
 	// Keep the continuous silhouette while fading the bend into moving skin.
-	float weight = curve_data.z * curve.a * smoothstep(1.0, 1.16, min(d, tip));
+	float weight = curve_data.z * curve.a * smoothstep(1.0, 1.09, min(d, tip));
 	float interior = 1.0 - smoothstep(0.19, 0.25, abs(UV.y - 0.5));
 	// Let the moving pattern carry through the elbow. The painted corner
 	// adds detail without imposing its square change of grain.
-	skin.rgb = mix(skin.rgb, curve.rgb, 0.22 * weight * interior);
+	skin.rgb = mix(skin.rgb, curve.rgb, 0.72 * weight * interior);
 	vec4 head = texture(head_tex, vec2(1.0 - d, UV.y));
 	// Center the tail's painted axis (y=118..123 in the 256px sprite).
 	float axis = mix(0.48, 0.462, smoothstep(0.0, 0.4, tip));

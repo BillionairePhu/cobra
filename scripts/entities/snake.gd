@@ -141,6 +141,14 @@ func _draw() -> void:
 	# Stop the path at the tail's wide end. The taper follows its tangent
 	# instead of wrapping the last cell around a corner.
 	var tail_base := span - 1.0 if _growing else span - 1.0 - _progress
+	# A two-cell snake normally has no body between its head and tail.
+	# Borrow length from both ends to reveal the bend during a turn.
+	var cap_length := 1.0
+	if body.size() == 2 and not _growing and _trail[0] - _trail[1] != _trail[1] - _trail[2]:
+		var extension := _progress * (1.0 - _progress)
+		start -= extension
+		tail_base += extension
+		cap_length -= extension
 	var skin_length := 2.0 + tail_base - start
 	(material as ShaderMaterial).set_shader_parameter("skin_length", skin_length)
 	var tail_pos := Vector2.ZERO
@@ -173,7 +181,7 @@ func _draw() -> void:
 			tail_pos = pos
 			tail_back = back
 			if points.is_empty():
-				_section(points, uvs, pos - back, back, 0.0)
+				_section(points, uvs, pos - back * cap_length, back, 0.0)
 				curve_data.append_array(PackedColorArray([Color.BLACK, Color.BLACK]))
 			_section(points, uvs, pos, back, float(i) + t - start)
 			for k in range(points.size() - 2, points.size()):
@@ -186,7 +194,7 @@ func _draw() -> void:
 				var weight := smoothstep(0.0, 0.2, minf(t, 1.0 - t))
 				curve_data.append(Color(uv.x, uv.y, weight))
 
-	_section(points, uvs, tail_pos + tail_back, tail_back, skin_length)
+	_section(points, uvs, tail_pos + tail_back * cap_length, tail_back, skin_length)
 	curve_data.append_array(PackedColorArray([Color.BLACK, Color.BLACK]))
 	var indices := PackedInt32Array()
 	for k in range(0, points.size() - 2, 2):
