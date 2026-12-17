@@ -22,8 +22,26 @@ var _camera_progress: float = 1.0
 func _ready() -> void:
 	occupancy = Occupancy.new()
 	game_state = GameState.new()
+	_update_camera_zoom()
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
 
 	_start_new_game()
+
+
+func _on_viewport_size_changed() -> void:
+	_update_camera_zoom()
+	_render_all()
+
+
+# Zooms the camera so the view shows about VISIBLE_CELLS cells on the
+# limiting axis (the other axis shows a little more on wide/tall windows).
+func _update_camera_zoom() -> void:
+	var target := Vector2(GameConstants.VISIBLE_CELLS * GameConstants.CELL_SIZE)
+	if target.x <= 0.0 or target.y <= 0.0:
+		return
+	var viewport_size := get_viewport_rect().size
+	var zoom_value := minf(viewport_size.x / target.x, viewport_size.y / target.y)
+	camera.zoom = Vector2(zoom_value, zoom_value)
 
 
 func _process(delta: float) -> void:
@@ -180,8 +198,7 @@ func _render_all(snap: bool = false) -> void:
 
 
 func _get_visible_cell_rect() -> Rect2i:
-	var viewport_size := get_viewport_rect().size
-	var half := viewport_size / 2.0
+	var half := get_viewport_rect().size / (2.0 * camera.zoom)
 	var top_left_world := camera.position - half
 	var bottom_right_world := camera.position + half
 	var margin := 2

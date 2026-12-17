@@ -6,7 +6,7 @@ This plan translates `README.md` into concrete build steps for Godot 4.7.
 
 - Grid-based, **1 tick/sec**, 1 cell per tick. Global tick drives snake + animals.
 - Infinite map via **16x16 deterministic chunks**.
-- Cell size **32x32 px**. Camera follows snake head (~25x15 cells).
+- Cell size **32x32 px**. Camera follows snake head (~20x12 cells).
 - Win at length **20**. +1 score/+1 length per animal eaten (whole animal at once).
 - Death on Rock/Pond/self. No 180° reverse. 4-direction movement.
 
@@ -71,7 +71,7 @@ res://
    - `CHUNK_SIZE = 16`
    - `WIN_LENGTH = 20`
    - `START_LENGTH = 2`
-   - `VISIBLE_CELLS = Vector2i(25, 15)` (tunable)
+   - `VISIBLE_CELLS = Vector2i(20, 12)` (tunable)
 
 **Acceptance**
 - Pressing F5 launches `main.tscn` with no errors.

@@ -85,7 +85,7 @@ Guidelines:
 
 ### Camera & Visibility
 - Camera follows the snake's **head**.
-- Visible area is approximately **25x15 cells** (tunable).
+- Visible area is approximately **20x12 cells** (tunable).
 - Animals spawn outside the visible area (see [Spawning](#spawning)).
 
 ### Controls
