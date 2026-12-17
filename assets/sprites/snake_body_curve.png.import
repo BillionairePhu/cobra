@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du2s8nt50tc1"
-path="res://.godot/imported/snake_body_corner.png-d01d2bc3064d1cb2e3fad9176bd9c1f6.ctex"
+uid="uid://c8tkllwh8mvsa"
+path="res://.godot/imported/snake_body_curve.png-e30eceffcac9e74b304cb17d3a8e1d75.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/snake_body_corner.png"
-dest_files=["res://.godot/imported/snake_body_corner.png-d01d2bc3064d1cb2e3fad9176bd9c1f6.ctex"]
+source_file="res://assets/sprites/snake_body_curve.png"
+dest_files=["res://.godot/imported/snake_body_curve.png-e30eceffcac9e74b304cb17d3a8e1d75.ctex"]
 
 [params]
 

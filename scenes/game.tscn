@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://n4ts7scalvwi" path="res://scripts/world/world.gd" id="5_world"]
 [ext_resource type="Script" uid="uid://bta222hwomof4" path="res://scripts/systems/animal_spawner.gd" id="6_spawner"]
 [ext_resource type="Script" uid="uid://b1nox43xljn6m" path="res://scripts/render/animal_queue.gd" id="7_renderer"]
-[ext_resource type="PackedScene" path="res://scenes/snake.tscn" id="8_snake"]
+[ext_resource type="PackedScene" uid="uid://bclf55sgw0b0p" path="res://scenes/snake.tscn" id="8_snake"]
 
 [node name="Game" type="Node2D" unique_id=166701379]
 script = ExtResource("1_game")
@@ -33,7 +33,7 @@ texture_filter = 1
 [node name="AnimalQueue" type="Node2D" parent="Entities" unique_id=1194937869]
 script = ExtResource("7_renderer")
 
-[node name="Snake" parent="Entities" instance=ExtResource("8_snake")]
+[node name="Snake" parent="Entities" unique_id=1744468156 instance=ExtResource("8_snake")]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1511255112]
 
