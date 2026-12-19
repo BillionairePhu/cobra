@@ -244,7 +244,7 @@ func _trigger_game_over() -> void:
 	game_tick.stop()
 	game_state.lose(snake.length())
 	end_game_sfx.play()
-	end_overlay.show_result("Game over", game_state.score, snake.length(), "Retry")
+	end_overlay.show_result("You died", game_state.score, snake.length(), "Retry")
 	_update_hud()
 
 
