@@ -7,12 +7,13 @@ signal game_won(score: int, length: int)
 signal state_changed()
 
 enum State {
+	READY,
 	PLAYING,
 	WON,
 	LOST,
 }
 
-var state: State = State.PLAYING
+var state: State = State.READY
 var score: int = 0
 
 

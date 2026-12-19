@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/LilitaOne/LilitaOne-Regular.ttf" id="1_lilita"]
+
+[resource]
+default_font = ExtResource("1_lilita")
+default_font_size = 26

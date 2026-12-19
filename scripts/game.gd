@@ -16,6 +16,7 @@ var _camera_progress: float = 1.0
 @onready var game_tick: GameTick = $GameTick
 @onready var animal_spawner: AnimalSpawner = $AnimalSpawner
 @onready var hud = $UI/HUD
+@onready var start_screen = $UI/StartScreen
 @onready var end_overlay = $UI/EndOverlay
 @onready var end_game_sfx: AudioStreamPlayer = $EndGameSFX
 @onready var on_turn_sfx: AudioStreamPlayer = $OnTurnSFX
@@ -27,11 +28,18 @@ func _ready() -> void:
 	_update_camera_zoom()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 
-	_start_new_game()
+	start_screen.start_requested.connect(_start_new_game)
+	hud.hide()
+	snake.hide()
+	world.reset(int(Time.get_unix_time_from_system()))
+	world.render_visible_area(_get_visible_cell_rect())
 
 
 func _on_viewport_size_changed() -> void:
 	_update_camera_zoom()
+	if game_state.state == GameState.State.READY:
+		world.render_visible_area(_get_visible_cell_rect())
+		return
 	_render_all()
 
 
@@ -56,6 +64,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game_state.state == GameState.State.READY:
+		if event.is_action_pressed("ui_accept"):
+			_start_new_game()
+		return
 	if event.is_action_pressed("restart"):
 		_start_new_game()
 		return
@@ -74,6 +86,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _start_new_game() -> void:
+	start_screen.hide()
+	hud.show()
+	snake.show()
 	end_game_sfx.stop()
 	on_turn_sfx.stop()
 	world_seed = int(Time.get_unix_time_from_system())
