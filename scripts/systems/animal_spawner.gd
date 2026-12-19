@@ -86,6 +86,7 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 	match kind:
 		Animal.KIND_MOUSE:
 			animal = MouseAnimal.new()
+			(animal as MouseAnimal).facing = _pick_vertical_facing()
 			animal.cells = [anchor]
 			animal.head = anchor
 		Animal.KIND_FROG:
@@ -94,6 +95,7 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 			animal.head = anchor
 		Animal.KIND_RABBIT:
 			animal = RabbitAnimal.new()
+			(animal as RabbitAnimal).facing = _pick_vertical_facing()
 			animal.head = anchor
 			animal.cells = [anchor]
 		Animal.KIND_HEDGEHOG:
@@ -109,6 +111,10 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 		animal.free()
 		return null
 	return animal
+
+
+func _pick_vertical_facing() -> Vector2i:
+	return GridUtils.UP if rng.randi_range(0, 1) == 0 else GridUtils.DOWN
 
 
 func _despawn_far(occupancy: Occupancy, visible_rect: Rect2i, snake_head: Vector2i) -> void:

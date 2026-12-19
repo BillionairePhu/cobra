@@ -4,7 +4,9 @@ extends Animal
 const SPRITE: Texture2D = preload("res://assets/sprites/rabbit.png")
 const VISION_CELLS: int = 3
 
-var facing: Vector2i = GridUtils.RIGHT
+# Rabbits spawn standing vertically (up or down, set by the spawner). When
+# fleeing they turn to face the direction they run.
+var facing: Vector2i = GridUtils.UP
 
 
 func _init() -> void:
