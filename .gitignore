@@ -1,3 +1,10 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Export output (folders are kept so Godot can export into them;
+# build/.gdignore stops Godot importing exported files)
+build/**
+!build/.gdignore
+!build/*/
+!build/*/.gitkeep

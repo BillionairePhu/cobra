@@ -14,7 +14,17 @@ Cobra is a 2D grid-based game inspired by the classic Snake game. The player con
 1. Open the project in **Godot 4.7**.
 2. Run the main scene (`F5`).
 
-> Note: The project is in early setup; scenes/scripts will be added following the plan in this README.
+## How to Export
+
+`export_presets.cfg` has three presets: **Windows Desktop**, **Linux** and **Web** (single-threaded, so it runs on any static host without special headers). Install the Godot 4.7 export templates (Editor > Manage Export Templates), then use Project > Export, or from a terminal:
+
+```sh
+godot --headless --export-release "Web"              # -> build/web/index.html
+godot --headless --export-release "Windows Desktop"  # -> build/windows/cobra.exe
+godot --headless --export-release "Linux"            # -> build/linux/cobra.x86_64
+```
+
+Exported files under `build/` are git-ignored, and `build/.gdignore` keeps Godot from importing them. To play the Web build locally, serve `build/web/` (for example `python -m http.server -d build/web`) and open it in a browser.
 
 ## Project Structure
 
