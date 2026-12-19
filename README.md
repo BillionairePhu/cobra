@@ -152,7 +152,7 @@ All animals are **edible**. Eating any animal gives **+1 length**.
 - Animals spawn **outside the camera's visible area** (with a small margin).
 - Spawn only on valid cells: passable tile, not occupied by snake, not occupied by another animal.
 - Maintain a population cap (tunable) around the active area.
-- Despawn animals that are far outside the active area around the player (tunable distance).
+- Despawn animals that are far from the snake's head: more than `DESPAWN_MARGIN` (6) cells beyond the visible area's half-size (about 18 cells left/right and 14 cells up/down with the default 20x12 view).
 - Spawning and despawning are evaluated on ticks/intervals (implementation detail, but must respect occupancy rules).
 
 ## Win / Lose / Score

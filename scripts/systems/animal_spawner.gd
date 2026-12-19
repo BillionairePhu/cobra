@@ -5,7 +5,16 @@ const MAX_ANIMALS: int = 18
 const SPAWN_ATTEMPTS_PER_TICK: int = 2
 const SPAWN_CHANCE: float = 0.45
 const SPAWN_MARGIN: int = 3
-const DESPAWN_RADIUS: int = 36
+# Spawns land 2-5 cells outside the visible rect (which already has a 2-cell
+# margin past the screen edge).
+const SPAWN_DISTANCE_MIN: int = 2
+const SPAWN_DISTANCE_MAX: int = 5
+# Animals despawn once every cell is more than this many cells beyond the
+# visible rect's half-size, measured from the snake's head. It must stay above
+# SPAWN_DISTANCE_MAX (+1 for camera lag) so fresh spawns are never culled and
+# nothing on screen ever vanishes. With the default 20x12-cell view this is
+# about 18 cells left/right and 14 cells up/down from the head.
+const DESPAWN_MARGIN: int = 6
 
 var rng := RandomNumberGenerator.new()
 var next_id: int = 1
@@ -16,8 +25,8 @@ func reset(seed_value: int = 0) -> void:
 	next_id = 1
 
 
-func tick(world_grid: WorldGrid, occupancy: Occupancy, visible_rect: Rect2i) -> void:
-	_despawn_far(occupancy, visible_rect)
+func tick(world_grid: WorldGrid, occupancy: Occupancy, visible_rect: Rect2i, snake_head: Vector2i) -> void:
+	_despawn_far(occupancy, visible_rect, snake_head)
 	_move_animals(world_grid, occupancy)
 	_spawn_random(world_grid, occupancy, visible_rect)
 
@@ -58,7 +67,7 @@ func _pick_kind() -> StringName:
 func _pick_spawn_anchor(visible_rect: Rect2i) -> Vector2i:
 	var side := rng.randi_range(0, 3)
 	var margin := SPAWN_MARGIN
-	var distance := rng.randi_range(margin, margin + 6)
+	var distance := rng.randi_range(SPAWN_DISTANCE_MIN, SPAWN_DISTANCE_MAX)
 
 	match side:
 		0: # top
@@ -102,19 +111,19 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 	return animal
 
 
-func _despawn_far(occupancy: Occupancy, visible_rect: Rect2i) -> void:
-	var center := visible_rect.position + Vector2i(visible_rect.size.x / 2, visible_rect.size.y / 2)
+func _despawn_far(occupancy: Occupancy, visible_rect: Rect2i, snake_head: Vector2i) -> void:
+	var radius := Vector2i(visible_rect.size.x / 2 + DESPAWN_MARGIN, visible_rect.size.y / 2 + DESPAWN_MARGIN)
 	var to_remove: Array[int] = []
 	for animal: Animal in occupancy.get_animals():
-		if _is_far(animal, center):
+		if _is_far(animal, snake_head, radius):
 			to_remove.append(animal.id)
 	for animal_id: int in to_remove:
 		occupancy.remove_animal(animal_id)
 
 
-func _is_far(animal: Animal, center: Vector2i) -> bool:
+func _is_far(animal: Animal, center: Vector2i, radius: Vector2i) -> bool:
 	for cell: Vector2i in animal.cells:
-		if absi(cell.x - center.x) <= DESPAWN_RADIUS and absi(cell.y - center.y) <= DESPAWN_RADIUS:
+		if absi(cell.x - center.x) <= radius.x and absi(cell.y - center.y) <= radius.y:
 			return false
 	return true
 

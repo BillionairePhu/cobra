@@ -200,7 +200,7 @@ func _on_ticked(_tick_index: int) -> void:
 
 	# 8) Animal movement + spawning/despawning.
 	_sync_camera()
-	animal_spawner.tick(world.world_grid, occupancy, _get_visible_cell_rect())
+	animal_spawner.tick(world.world_grid, occupancy, _get_visible_cell_rect(), snake.head())
 
 	# 9) Win check.
 	if not free_mode and snake.length() >= LEVEL_GOALS[level]:
