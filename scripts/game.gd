@@ -9,6 +9,7 @@ var world_seed: int = 0
 var occupancy: Occupancy
 var game_state: GameState
 var next_direction: Vector2i = GridUtils.RIGHT
+var paused := false
 
 var _camera_from: Vector2 = Vector2.ZERO
 var _camera_to: Vector2 = Vector2.ZERO
@@ -86,8 +87,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		_continue_game()
 		return
+	if event.is_action_pressed("pause") and game_state.is_playing():
+		_toggle_pause()
+		return
 
-	if not game_state.is_playing():
+	if not game_state.is_playing() or paused:
 		return
 
 	if event.is_action_pressed("move_up"):
@@ -102,6 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _return_to_modes() -> void:
 	game_tick.stop()
+	paused = false
 	end_game_sfx.stop()
 	end_overlay.hide_overlay()
 	game_state.state = GameState.State.READY
@@ -124,6 +129,7 @@ func _continue_game() -> void:
 
 
 func _start_new_game() -> void:
+	paused = false
 	start_screen.hide()
 	animal_queue.show()
 	hud.show()
@@ -149,6 +155,16 @@ func _start_new_game() -> void:
 	_sync_camera(true)
 	_render_all(true)
 	game_tick.start()
+
+
+# Pauses or resumes the tick clock. Pause is only offered while playing.
+func _toggle_pause() -> void:
+	paused = not paused
+	if paused:
+		game_tick.pause()
+	else:
+		game_tick.resume()
+	_update_hud()
 
 
 func _try_set_direction(dir: Vector2i) -> void:
@@ -244,7 +260,7 @@ func _trigger_win() -> void:
 
 
 func _update_hud() -> void:
-	hud.update_hud(game_state.score, snake.length(), 0 if free_mode else LEVEL_GOALS[level], level + 1)
+	hud.update_hud(game_state.score, snake.length(), 0 if free_mode else LEVEL_GOALS[level], level + 1, paused)
 
 
 func _sync_camera(snap: bool = false) -> void:
