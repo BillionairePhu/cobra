@@ -84,7 +84,7 @@ Guidelines:
 - The world is a **2D grid** of square cells.
 - **Cell size:** 32x32 pixels.
 - Movement is **tick-based** (discrete, classic Snake style).
-- **Global tick rate:** 1 tick per second.
+- **Global tick rate:** 1 tick every 0.75 seconds (`TICK_SECONDS` in `scripts/constants.gd`).
 - On each tick, entities that move advance by **1 cell**.
 
 ### Map
@@ -100,6 +100,9 @@ Guidelines:
 
 ### Controls
 - **Move:** Arrow keys or `WASD`
+- **Pause / resume:** `P`
+- **Restart / continue:** `R` or `Enter`
+- **Back to the mode picker:** `Esc`
 - The snake can only move to an **adjacent cell** of its head (up/down/left/right).
 - **No 180° reverse** (the snake cannot move directly back into its own neck).
 - Input is read for the current/next tick; movement resolves on the tick.
@@ -167,7 +170,8 @@ All animals are **edible**. Eating any animal gives **+1 length**.
 
 ## Win / Lose / Score
 
-- **Win:** Snake length reaches **20**.
+- **Modes:** **Adventure** has three stages, won at length **6**, **12** and **20**; the highest unlocked stage is saved to `user://adventure.cfg`. **Free Mode** is endless, with no hazards and no win target.
+- **Win:** Snake length reaches the stage goal (**20** on the final stage).
 - **Lose:** Snake hits Rock, Pond, or its own body.
 - **Score/Growth:** Every animal eaten gives **+1 length** (and +1 score).
 - On win or lose, show an end-game overlay with result and score/length, and allow restart.
@@ -176,8 +180,9 @@ All animals are **edible**. Eating any animal gives **+1 length**.
 
 - HUD: current length, target length (20), score.
 - Game over screen: "You died" + score + restart action.
-- Win screen: "You win" + score + restart action.
-- Optional: pause.
+- Win screen: "Level N complete!" (next stage) or "Adventure complete!" (final stage) + score + continue action.
+- Start screen with mode and level pickers.
+- Pause on `P` (the HUD shows "Paused").
 
 ## Development Notes (for AI agents)
 
