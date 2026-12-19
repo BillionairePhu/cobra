@@ -1,5 +1,9 @@
 extends Node2D
 
+const LEVEL_GOALS := [6, 12, GameConstants.WIN_LENGTH]
+var free_mode := false
+var level := 0
+
 var world_seed: int = 0
 var occupancy: Occupancy
 var game_state: GameState
@@ -28,7 +32,9 @@ func _ready() -> void:
 	_update_camera_zoom()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 
-	start_screen.start_requested.connect(_start_new_game)
+	start_screen.mode_selected.connect(_select_mode)
+	end_overlay.primary.pressed.connect(_continue_game)
+	end_overlay.modes.pressed.connect(_return_to_modes)
 	hud.hide()
 	snake.hide()
 	world.reset(int(Time.get_unix_time_from_system()))
@@ -65,11 +71,13 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if game_state.state == GameState.State.READY:
-		if event.is_action_pressed("ui_accept"):
-			_start_new_game()
+		start_screen.handle_input(event)
+		return
+	if event.is_action_pressed("ui_cancel"):
+		_return_to_modes()
 		return
 	if event.is_action_pressed("restart"):
-		_start_new_game()
+		_continue_game()
 		return
 
 	if not game_state.is_playing():
@@ -85,13 +93,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		_try_set_direction(GridUtils.RIGHT)
 
 
+func _return_to_modes() -> void:
+	game_tick.stop()
+	end_game_sfx.stop()
+	end_overlay.hide_overlay()
+	game_state.state = GameState.State.READY
+	hud.hide()
+	snake.hide()
+	animal_queue.hide()
+	start_screen.show_modes()
+
+
+func _select_mode(endless: bool) -> void:
+	free_mode = endless
+	level = 0
+	_start_new_game()
+
+
+func _continue_game() -> void:
+	if game_state.state == GameState.State.WON:
+		level = (level + 1) % LEVEL_GOALS.size()
+	_start_new_game()
+
+
 func _start_new_game() -> void:
 	start_screen.hide()
+	animal_queue.show()
 	hud.show()
 	snake.show()
 	end_game_sfx.stop()
 	on_turn_sfx.stop()
 	world_seed = int(Time.get_unix_time_from_system())
+	world.world_grid.hazards_enabled = not free_mode
 	world.reset(world_seed)
 
 	snake.reset(Vector2i.ZERO, GridUtils.RIGHT, GameConstants.START_LENGTH)
@@ -163,7 +196,7 @@ func _on_ticked(_tick_index: int) -> void:
 	animal_spawner.tick(world.world_grid, occupancy, _get_visible_cell_rect())
 
 	# 9) Win check.
-	if snake.length() >= GameConstants.WIN_LENGTH:
+	if not free_mode and snake.length() >= LEVEL_GOALS[level]:
 		_trigger_win()
 		return
 
@@ -182,20 +215,22 @@ func _trigger_game_over() -> void:
 	game_tick.stop()
 	game_state.lose(snake.length())
 	end_game_sfx.play()
-	end_overlay.show_result("You died", game_state.score, snake.length())
+	end_overlay.show_result("Game over", game_state.score, snake.length(), "Retry")
 	_update_hud()
 
 
 func _trigger_win() -> void:
 	game_tick.stop()
 	game_state.win(snake.length())
-	end_overlay.show_result("You win!", game_state.score, snake.length())
+	var final_level := level == LEVEL_GOALS.size() - 1
+	var title := "Adventure complete!" if final_level else "Level %d complete!" % (level + 1)
+	end_overlay.show_result(title, game_state.score, snake.length(), "Play again" if final_level else "Next level")
 	_update_hud()
 	_render_all()
 
 
 func _update_hud() -> void:
-	hud.update_hud(game_state.score, snake.length(), GameConstants.WIN_LENGTH)
+	hud.update_hud(game_state.score, snake.length(), 0 if free_mode else LEVEL_GOALS[level], level + 1)
 
 
 func _sync_camera(snap: bool = false) -> void:

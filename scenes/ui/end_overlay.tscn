@@ -35,7 +35,10 @@ layout_mode = 2
 horizontal_alignment = 1
 text = "Score: 0   Length: 2"
 
-[node name="HintLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="Primary" type="Button" parent="Panel/Margin/VBox"]
 layout_mode = 2
-horizontal_alignment = 1
-text = "Press R or Enter to restart"
+text = "Retry"
+
+[node name="Modes" type="Button" parent="Panel/Margin/VBox"]
+layout_mode = 2
+text = "Choose mode"

@@ -1,6 +1,6 @@
 extends ColorRect
 
-signal start_requested
+signal mode_selected(free_mode: bool)
 
 const GOLD := Color("#ffe438")
 const INK := Color("#081e17")
@@ -8,6 +8,8 @@ const INK := Color("#081e17")
 @onready var menu: Control = $Menu
 @onready var start: Button = $Menu/Start
 @onready var font := get_theme_default_font()
+var adventure: Button
+var endless: Button
 
 
 func _ready() -> void:
@@ -17,10 +19,44 @@ func _ready() -> void:
 		if state == "pressed":
 			style.shadow_offset.y = 1
 		start.add_theme_stylebox_override(state, style)
-	start.pressed.connect(start_requested.emit)
+	adventure = _mode_button("ADVENTURE", 150)
+	endless = _mode_button("FREE MODE", 520)
+	adventure.pressed.connect(func(): mode_selected.emit(false))
+	endless.pressed.connect(func(): mode_selected.emit(true))
+	start.pressed.connect(show_modes)
 	menu.draw.connect(_draw_menu)
 	resized.connect(_fit_menu)
 	_fit_menu()
+
+
+func _mode_button(caption: String, x: float) -> Button:
+	var button := start.duplicate() as Button
+	button.text = caption
+	button.position.x = x
+	button.size.x = 330
+	button.focus_mode = Control.FOCUS_ALL
+	button.hide()
+	menu.add_child(button)
+	return button
+
+
+func show_modes() -> void:
+	show()
+	start.hide()
+	adventure.show()
+	endless.show()
+	adventure.grab_focus()
+	menu.queue_redraw()
+
+
+func handle_input(event: InputEvent) -> void:
+	if start.visible and event.is_action_pressed("ui_accept"):
+		show_modes()
+	elif event.is_action_pressed("ui_cancel"):
+		adventure.hide()
+		endless.hide()
+		start.show()
+		menu.queue_redraw()
 
 
 func _fit_menu() -> void:
@@ -29,6 +65,12 @@ func _fit_menu() -> void:
 
 
 func _draw_menu() -> void:
+	if adventure.visible:
+		for button in [adventure, endless]:
+			var caption := "3 levels" if button == adventure else "Endless"
+			var pos := Vector2(button.position.x, 453)
+			menu.draw_string_outline(font, pos, caption, HORIZONTAL_ALIGNMENT_CENTER, 330, 30, 6, INK)
+			menu.draw_string(font, pos, caption, HORIZONTAL_ALIGNMENT_CENTER, 330, 30)
 	var title := "COBRA"
 	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 156).x
 	var at := Vector2(480 - width / 2, 262)
