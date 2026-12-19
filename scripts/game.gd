@@ -1,6 +1,10 @@
 extends Node2D
 
 const LEVEL_GOALS := [6, 12, GameConstants.WIN_LENGTH]
+# Map chunks farther than this (in chunks, per axis) from the snake's head are
+# dropped each tick. They regenerate identically from the seed if revisited.
+# 3 chunks = 48 cells, well beyond the view, despawn ring and rabbit vision.
+const CHUNK_UNLOAD_RADIUS := 3
 var progress_path := "user://adventure.cfg"
 var free_mode := false
 var level := 0
@@ -217,6 +221,7 @@ func _on_ticked(_tick_index: int) -> void:
 	# 8) Animal movement + spawning/despawning.
 	_sync_camera()
 	animal_spawner.tick(world.world_grid, occupancy, _get_visible_cell_rect(), snake.head())
+	world.world_grid.unload_far_chunks(GridUtils.cell_to_chunk(snake.head()), CHUNK_UNLOAD_RADIUS)
 
 	# 9) Win check.
 	if not free_mode and snake.length() >= LEVEL_GOALS[level]:
