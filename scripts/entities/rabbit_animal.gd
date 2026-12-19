@@ -1,6 +1,7 @@
 class_name RabbitAnimal
 extends Animal
 
+const SPRITE: Texture2D = preload("res://assets/sprites/rabbit.png")
 const VISION_CELLS: int = 3
 
 var facing: Vector2i = GridUtils.RIGHT
@@ -11,7 +12,7 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	_draw_footprint(Color(0.85, 0.75, 0.6))
+	_draw_sprite(SPRITE, facing)
 
 
 func sees_snake(world_grid: WorldGrid, occupancy: Occupancy) -> bool:

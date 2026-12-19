@@ -52,7 +52,7 @@ func _pick_kind() -> StringName:
 		return Animal.KIND_FROG
 	if roll <= 85:
 		return Animal.KIND_RABBIT
-	return Animal.KIND_HOG
+	return Animal.KIND_HEDGEHOG
 
 
 func _pick_spawn_anchor(visible_rect: Rect2i) -> Vector2i:
@@ -87,10 +87,10 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 			animal = RabbitAnimal.new()
 			animal.head = anchor
 			animal.cells = [anchor]
-		Animal.KIND_HOG:
-			animal = HogAnimal.new()
+		Animal.KIND_HEDGEHOG:
+			animal = HedgehogAnimal.new()
 			animal.head = anchor
-			animal.cells = _make_hog_cells(anchor)
+			animal.cells = [anchor, anchor + Vector2i.DOWN]
 		_:
 			animal = MouseAnimal.new()
 			animal.cells = [anchor]
@@ -152,10 +152,3 @@ func _to_vector2i_array(value: Variant) -> Array[Vector2i]:
 			if item is Vector2i:
 				result.append(item as Vector2i)
 	return result
-
-
-func _make_hog_cells(anchor: Vector2i) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for y in range(2):
-		cells.append(anchor + Vector2i(0, y))
-	return cells

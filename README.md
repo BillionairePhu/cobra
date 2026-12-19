@@ -42,7 +42,7 @@ res://
 	  mouse_animal.gd
 	  frog_animal.gd
 	  rabbit_animal.gd
-	  hog_animal.gd
+	  hedgehog_animal.gd
 	  snake.gd
 	systems/
 	  game_tick.gd           # uses a Timer child node (global tick)
@@ -138,11 +138,11 @@ All animals are **edible**. Eating any animal gives **+1 length**.
 | Mouse | 1x1 | Does not move. | Static prey. |
 | Frog | 1x1 | 50% stay still, 50% jump 1 cell in one of 4 directions to an **unoccupied** passable cell. | If no valid jump target, it stays still. |
 | Rabbit | 1x1 | If it sees the snake, turns to a free adjacent cell (not its facing direction) and moves there. Otherwise stays still. | Vision is 3 cells ahead of its facing direction; blocked by Rock or Bush (Bush does not block if the rabbit is standing in a Bush). |
-| Hog | 1x2 rectangle | Does not move. | Static prey. |
+| Hedgehog | 1x2 rectangle | Does not move. | Static prey. |
 
 ### Animal Rules
 - Animals move on the **global game tick** (same tick clock as the snake).
-- The Hog occupies both cells of its 1x2 footprint as a single entity; both cells must be valid when spawning.
+- The hedgehog occupies two vertically adjacent cells. Both must be free when it spawns. Eating either half removes the whole hedgehog.
 - **Rabbit details:** one cell is the head, and it has a facing direction. Each tick it looks up to 3 cells ahead: a Rock or Bush stops its vision, unless the rabbit itself is standing in a Bush. If any visible cell is occupied by the snake, the rabbit picks a free adjacent cell in a direction other than its facing direction, turns that way, and moves 1 cell. If no such cell is free, or it does not see the snake, it stays still.
 - **Frog details:** direction is chosen from up/down/left/right; it only jumps when the target cell is valid.
 - If a move is invalid/blocked, the animal remains in place for that tick.
@@ -192,5 +192,5 @@ All animals are **edible**. Eating any animal gives **+1 length**.
 2. **Core snake:** grid utilities, tick loop, snake movement/input, camera follow.
 3. **Infinite world:** chunked terrain generation/loading (grass/bush/rock/pond).
 4. **Core loop:** collisions, eating/growth, HUD, win/lose/restart.
-5. **Animals:** occupancy manager, spawning/despawning, Mouse/Frog/Rabbit/Hog behaviors.
+5. **Animals:** occupancy manager, spawning/despawning, Mouse/Frog/Rabbit/Hedgehog behaviors.
 6. **Polish/export:** art placeholders/final assets, tuning, Web/Desktop export presets.

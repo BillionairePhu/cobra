@@ -48,6 +48,7 @@ texture_filter = 1
 [node name="Entities" type="Node2D" parent="." unique_id=1810758426]
 
 [node name="AnimalQueue" type="Node2D" parent="Entities" unique_id=1194937869]
+texture_filter = 4
 script = ExtResource("7_renderer")
 
 [node name="Snake" parent="Entities" unique_id=1744468156 instance=ExtResource("8_snake")]

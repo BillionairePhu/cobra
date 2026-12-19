@@ -2,9 +2,9 @@ class_name Animal
 extends Node2D
 
 const KIND_MOUSE: StringName = &"mouse"
+const KIND_HEDGEHOG: StringName = &"hedgehog"
 const KIND_FROG: StringName = &"frog"
 const KIND_RABBIT: StringName = &"rabbit"
-const KIND_HOG: StringName = &"hog"
 
 var id: int = 0
 var kind: StringName = KIND_MOUSE
@@ -41,6 +41,14 @@ static func is_footprint_valid(world_grid: WorldGrid, occupancy: Occupancy, cand
 		if not occupancy.is_free_for_animal(cell, ignore_animal_id):
 			return false
 	return true
+
+
+func _draw_sprite(texture: Texture2D, facing: Vector2i = GridUtils.RIGHT) -> void:
+	# Center the square artwork between the first and last occupied cells.
+	var size := Vector2(GameConstants.CELL_SIZE)
+	var center := Vector2(cells.front() + cells.back() + Vector2i.ONE) * size * 0.5
+	draw_set_transform(center, Vector2(facing).angle())
+	draw_texture_rect(texture, Rect2(-size * 0.5, size), false)
 
 
 # Draws every cell of the footprint. Concrete animals call this from _draw()

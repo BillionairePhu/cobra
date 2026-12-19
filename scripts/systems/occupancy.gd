@@ -82,5 +82,5 @@ func is_free_for_animal(cell: Vector2i, ignore_id: int = -1) -> bool:
 	if is_snake_occupied(cell):
 		return false
 	if _animal_cells.has(cell):
-		return int(_animal_cells[cell]) != ignore_id
+		return int(_animal_cells[cell]) == ignore_id
 	return true
