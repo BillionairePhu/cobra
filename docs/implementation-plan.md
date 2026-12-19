@@ -269,7 +269,7 @@ class_name Animal
 extends Node2D   # renders itself; each concrete animal overrides _draw()
 
 var id: int
-var kind: StringName                  # &"mouse", &"frog", &"rabbit", &"hog"
+var kind: StringName                  # &"mouse", &"rabbit", &"hedgehog"
 var cells: Array[Vector2i] = []      # occupied footprint
 var head: Vector2i = Vector2i.ZERO   # used by rabbit
 ```
@@ -285,7 +285,6 @@ var head: Vector2i = Vector2i.ZERO   # used by rabbit
 3. Implement behaviors (global tick):
    - **Mouse (1x1):** no movement.
    - **Hog (1x2):** no movement, edible; occupies both cells as one entity.
-   - **Frog (1x1):** 50% stay; 50% pick random valid 4-dir jump to unoccupied passable cell.
    - **Rabbit (1x1):** has a facing direction and vision of 3 cells ahead; Rock or Bush blocks vision unless the rabbit is standing in a Bush. If it sees the snake, it turns to a free adjacent direction (not its current facing) and moves 1 cell; otherwise it stays still.
 4. Movement validation:
    - remove/mask self occupancy before validating destination.
@@ -300,8 +299,8 @@ var head: Vector2i = Vector2i.ZERO   # used by rabbit
 - Tick order: resolve snake first, then animal movement (or choose and document one order; keep consistent).
 
 **Acceptance**
-- All 4 animal types spawn.
-- Frog/rabbit never overlap or enter hazards.
+- All 3 animal types (mouse, rabbit, hedgehog) spawn.
+- Rabbits never overlap or enter hazards.
 - Multi-cell eat removes full footprint and gives +1 growth only.
 
 ## Phase 7 — Polish, balancing, export
@@ -331,7 +330,7 @@ var head: Vector2i = Vector2i.ZERO   # used by rabbit
 4. Phase 4 minimal rendering (snake + grass only) for early visual feedback.
 5. Phase 3 terrain generation.
 6. Phase 5 collisions/growth/win-lose/UI.
-7. Phase 6 mouse + frog, then rabbit, then hog + spawner.
+7. Phase 6 mouse, then rabbit, then hedgehog + spawner.
 8. Phase 7 polish/export.
 
 ## Key implementation notes

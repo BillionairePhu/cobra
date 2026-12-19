@@ -3,7 +3,6 @@ extends Node2D
 
 const KIND_MOUSE: StringName = &"mouse"
 const KIND_HEDGEHOG: StringName = &"hedgehog"
-const KIND_FROG: StringName = &"frog"
 const KIND_RABBIT: StringName = &"rabbit"
 
 var id: int = 0

@@ -54,12 +54,11 @@ func _spawn_random(world_grid: WorldGrid, occupancy: Occupancy, visible_rect: Re
 
 
 func _pick_kind() -> StringName:
+	# Weights: mouse 47%, rabbit 33%, hedgehog 20%.
 	var roll := rng.randi_range(1, 100)
-	if roll <= 35:
+	if roll <= 47:
 		return Animal.KIND_MOUSE
-	if roll <= 60:
-		return Animal.KIND_FROG
-	if roll <= 85:
+	if roll <= 80:
 		return Animal.KIND_RABBIT
 	return Animal.KIND_HEDGEHOG
 
@@ -87,10 +86,6 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 		Animal.KIND_MOUSE:
 			animal = MouseAnimal.new()
 			(animal as MouseAnimal).facing = _pick_vertical_facing()
-			animal.cells = [anchor]
-			animal.head = anchor
-		Animal.KIND_FROG:
-			animal = FrogAnimal.new()
 			animal.cells = [anchor]
 			animal.head = anchor
 		Animal.KIND_RABBIT:
