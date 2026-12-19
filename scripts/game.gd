@@ -25,6 +25,7 @@ var _camera_progress: float = 1.0
 @onready var end_overlay = $UI/EndOverlay
 @onready var end_game_sfx: AudioStreamPlayer = $EndGameSFX
 @onready var on_turn_sfx: AudioStreamPlayer = $OnTurnSFX
+@onready var bite_sfx: AudioStreamPlayer = $BiteSFX
 
 
 func _ready() -> void:
@@ -214,6 +215,7 @@ func _consume_animal(animal_id: int) -> void:
 	if not occupancy.has_animal(animal_id):
 		return
 	occupancy.remove_animal(animal_id)
+	bite_sfx.play()
 	game_state.add_score(1, snake.length() + 1)
 
 
