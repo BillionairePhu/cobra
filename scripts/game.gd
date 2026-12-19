@@ -1,6 +1,7 @@
 extends Node2D
 
 const LEVEL_GOALS := [6, 12, GameConstants.WIN_LENGTH]
+var progress_path := "user://adventure.cfg"
 var free_mode := false
 var level := 0
 
@@ -32,6 +33,11 @@ func _ready() -> void:
 	_update_camera_zoom()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 
+	var progress := ConfigFile.new()
+	var unlocked := 0
+	if progress.load(progress_path) == OK:
+		unlocked = clampi(int(progress.get_value("adventure", "unlocked", 0)), 0, LEVEL_GOALS.size() - 1)
+	start_screen.setup_levels(LEVEL_GOALS.size(), unlocked)
 	start_screen.mode_selected.connect(_select_mode)
 	end_overlay.primary.pressed.connect(_continue_game)
 	end_overlay.modes.pressed.connect(_return_to_modes)
@@ -104,9 +110,9 @@ func _return_to_modes() -> void:
 	start_screen.show_modes()
 
 
-func _select_mode(endless: bool) -> void:
+func _select_mode(endless: bool, selected_level: int) -> void:
 	free_mode = endless
-	level = 0
+	level = selected_level
 	_start_new_game()
 
 
@@ -223,6 +229,12 @@ func _trigger_win() -> void:
 	game_tick.stop()
 	game_state.win(snake.length())
 	var final_level := level == LEVEL_GOALS.size() - 1
+	if not final_level and level + 1 > start_screen.unlocked:
+		start_screen.unlocked = level + 1
+		var progress := ConfigFile.new()
+		progress.set_value("adventure", "unlocked", level + 1)
+		if progress.save(progress_path) != OK:
+			push_warning("Could not save Adventure progress.")
 	var title := "Adventure complete!" if final_level else "Level %d complete!" % (level + 1)
 	end_overlay.show_result(title, game_state.score, snake.length(), "Play again" if final_level else "Next level")
 	_update_hud()
