@@ -83,7 +83,7 @@ Guidelines:
 - The world is a **2D grid** of square cells.
 - **Cell size:** 32x32 pixels.
 - Movement is **tick-based** (discrete, classic Snake style).
-- **Global tick rate:** 1 tick every 0.75 seconds (`TICK_SECONDS` in `scripts/constants.gd`).
+- **Speed:** Each move takes 0.75 seconds. In Free Mode, eat three mice in a row to unlock the Speed button for the rest of the run. Click it or press Space to switch between normal and 1.5× speed (0.5 seconds per move). Animals and spawning follow the same clock.
 - On each tick, entities that move advance by **1 cell**.
 
 ### Map
@@ -94,7 +94,7 @@ Guidelines:
   - **Level 1:** Grass 80%, Rock 5%, Pond 3% (8% obstacles)
   - **Level 2:** Grass 72%, Rock 10%, Pond 6% (16% obstacles)
   - **Level 3:** Grass 64%, Rock 15%, Pond 9% (24% obstacles)
-- Free Mode keeps hazards disabled.
+- Free Mode uses Level 1 terrain weights (5% rocks and 3% ponds).
 - Chunks load/generate around the player and may unload when far away.
 
 ### Camera & Visibility
@@ -173,7 +173,7 @@ All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
 
 ## Win / Lose / Score
 
-- **Modes:** **Adventure** has three stages, won at length **6**, **12** and **20**; the highest unlocked stage is saved to `user://adventure.cfg`. **Free Mode** is endless, with no hazards and no win target.
+- **Modes:** **Adventure** has three stages with length targets of **6**, **12** and **20**. The highest unlocked stage is saved to `user://adventure.cfg`. **Free Mode** is endless with no win target. Rocks and ponds end a run in both modes.
 - **Win:** Snake length reaches the stage goal (**20** on the final stage).
 - **Lose:** Snake hits Rock, Pond, or its own body.
 - **Score/Growth:** Every animal eaten gives **+1 length** (and +1 score).

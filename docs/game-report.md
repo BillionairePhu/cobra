@@ -7,7 +7,7 @@ _Status as of 2026-12-20, `main` at `fdfb5d2`. Built and tested with Godot 4.7.2
 Cobra is a 2D, grid-based, tick-driven Snake game. You steer a snake across an endless grassy field, eat animals to grow, and avoid rocks, ponds and your own body.
 
 - **Adventure mode:** three stages. Each is won by reaching a target length: 6, then 12, then 20 (`WIN_LENGTH`). The unlocked stage is saved to `user://adventure.cfg`.
-- **Free Mode:** endless, with no hazards on the map and no win target.
+- **Free Mode:** endless, with rocks and ponds like Adventure and no win target.
 
 ## 2. How the project is structured
 
@@ -35,7 +35,7 @@ Cobra is a 2D, grid-based, tick-driven Snake game. You steer a snake across an e
 | `scripts/world/` | `grid_types.gd` | Tile types GRASS / BUSH / ROCK / POND. Rock and Pond are impassable hazards. |
 | | `grid_utils.gd` | Directions, reverse check, cell→chunk and cell→local math (works with negative coordinates). |
 | | `world_generator.gd` | Deterministic 16x16 chunks seeded from (world seed, chunk). Weights: grass 80, bush 12, rock 5, pond 3. |
-| | `world_grid.gd` | Lazily generates and stores chunks; keeps a safe area at spawn; strips hazards in Free Mode; `unload_far_chunks`. |
+| | `world_grid.gd` | Generates chunks on demand, keeps the spawn area safe and unloads distant chunks in both modes. |
 | | `world.gd` | Renders the visible area into the ground, terrain, shade and bush layers, with tile art variants. |
 | `scripts/entities/` | `snake.gd` | Snake model (body, direction, growth, collisions) plus smooth skinned rendering with curved turns. |
 | | `animal.gd` | Base class: id, kind, cells, head, footprint validation, sprite and footprint drawing helpers. |
@@ -67,7 +67,7 @@ Cobra is a 2D, grid-based, tick-driven Snake game. You steer a snake across an e
 | **Mouse** 1x1, static, sprite, stands vertically | `mouse_animal.gd` |
 | **Rabbit** 1x1 with a facing direction. It sees 3 cells ahead (Rock/Bush block its view) and flees sideways when it sees the snake. Spawns vertical. | `rabbit_animal.gd` |
 | **Hedgehog** 1x2 vertical, static; eating either half removes both | `hedgehog_animal.gd` |
-| Spawner: 45% chance per tick, max 18 animals, mix mouse 47 / rabbit 33 / hedgehog 20, spawns just off-screen | `animal_spawner.gd` |
+| Spawner: 55% chance per tick, max 18 animals, mix mouse 47 / rabbit 33 / hedgehog 20, spawns just off-screen | `animal_spawner.gd` |
 | Despawn relative to the snake's head | `animal_spawner.gd` |
 | Far map chunks unloaded (they regenerate identically) | `game.gd` |
 | Start screen, Adventure (3 stages, saved unlocks) and Free Mode | `start_screen.gd`, `game.gd` |

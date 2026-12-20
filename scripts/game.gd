@@ -7,6 +7,10 @@ const LEVEL_GOALS := [6, 12, GameConstants.WIN_LENGTH]
 const CHUNK_UNLOAD_RADIUS := 3
 var progress_path := "user://adventure.cfg"
 var free_mode := false
+const MICE_REQUIRED := 3
+const FAST_SPEED := 1.5
+var mouse_streak := 0
+var fast := false
 var level := 0
 
 var world_seed: int = 0
@@ -47,6 +51,7 @@ func _ready() -> void:
 	start_screen.mode_selected.connect(_select_mode)
 	end_overlay.primary.pressed.connect(_continue_game)
 	end_overlay.modes.pressed.connect(_return_to_modes)
+	hud.speed_button.pressed.connect(_toggle_speed)
 	hud.hide()
 	snake.hide()
 	world.reset(int(Time.get_unix_time_from_system()))
@@ -76,7 +81,7 @@ func _process(delta: float) -> void:
 	if _camera_progress >= 1.0:
 		return
 
-	var duration := maxf(GameConstants.TICK_SECONDS, 0.001)
+	var duration := snake.move_seconds
 	_camera_progress = minf(_camera_progress + delta / duration, 1.0)
 	camera.position = _camera_from.lerp(_camera_to, _camera_progress)
 
@@ -98,7 +103,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not game_state.is_playing() or paused:
 		return
 
-	if event.is_action_pressed("move_up"):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		_toggle_speed()
+	elif event.is_action_pressed("move_up"):
 		_try_set_direction(GridUtils.UP)
 	elif event.is_action_pressed("move_down"):
 		_try_set_direction(GridUtils.DOWN)
@@ -134,6 +141,9 @@ func _continue_game() -> void:
 
 func _start_new_game() -> void:
 	paused = false
+	mouse_streak = 0
+	fast = false
+	snake.move_seconds = GameConstants.TICK_SECONDS
 	start_screen.hide()
 	animal_queue.show()
 	hud.show()
@@ -141,7 +151,6 @@ func _start_new_game() -> void:
 	end_game_sfx.stop()
 	on_turn_sfx.stop()
 	world_seed = int(Time.get_unix_time_from_system())
-	world.world_grid.hazards_enabled = not free_mode
 	world.reset(world_seed, WorldConfig.for_level(level))
 
 	snake.reset(Vector2i.ZERO, GridUtils.RIGHT, GameConstants.START_LENGTH)
@@ -168,6 +177,15 @@ func _toggle_pause() -> void:
 		game_tick.pause()
 	else:
 		game_tick.resume()
+	_update_hud()
+
+
+func _toggle_speed() -> void:
+	if not free_mode or paused or not game_state.is_playing() or mouse_streak < MICE_REQUIRED:
+		return
+	fast = not fast
+	snake.move_seconds = GameConstants.TICK_SECONDS / (FAST_SPEED if fast else 1.0)
+	game_tick.set_interval(snake.move_seconds)
 	_update_hud()
 
 
@@ -267,6 +285,9 @@ func _bounce_off_hedgehog(hedgehog: HedgehogAnimal) -> void:
 func _consume_animal(animal_id: int) -> void:
 	if not occupancy.has_animal(animal_id):
 		return
+	if free_mode and mouse_streak < MICE_REQUIRED:
+		var is_mouse := occupancy.get_animal(animal_id).kind == Animal.KIND_MOUSE
+		mouse_streak = mouse_streak + 1 if is_mouse else 0
 	occupancy.remove_animal(animal_id)
 	bite_sfx.play()
 	game_state.add_score(1, snake.length() + 1)
@@ -297,6 +318,8 @@ func _trigger_win() -> void:
 
 
 func _update_hud() -> void:
+	hud.speed_button.visible = free_mode and game_state.is_playing()
+	hud.update_speed(mouse_streak, MICE_REQUIRED, fast, paused)
 	hud.update_hud(game_state.score, snake.length(), 0 if free_mode else LEVEL_GOALS[level], level + 1, paused)
 
 

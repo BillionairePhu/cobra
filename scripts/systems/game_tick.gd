@@ -23,6 +23,14 @@ func start() -> void:
 	_timer.start()
 
 
+func set_interval(seconds: float) -> void:
+	# Keep the current move at the same fraction when switching speeds.
+	var remaining := _timer.time_left / _timer.wait_time
+	if remaining > 0.0:
+		_timer.start(seconds * remaining)
+	_timer.wait_time = seconds
+
+
 func pause() -> void:
 	_timer.paused = true
 
