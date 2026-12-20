@@ -131,14 +131,14 @@ The snake dies if its head moves into:
 
 Animals spawn on unoccupied, passable cells. One cell cannot be occupied by two or more animals. Animals also cannot occupy cells used by the snake or hazard tiles.
 
-All animals are **edible**. Eating any animal gives **+1 length**.
+All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
 
 | Animal | Size (cells) | Movement (on global tick) | Notes |
 |---|---:|---|---|
 | Mouse | 1x1 | Does not move. | Static prey. |
 | Frog | 1x1 | 50% stay still, 50% jump 1 cell in one of 4 directions to an **unoccupied** passable cell. | If no valid jump target, it stays still. |
 | Rabbit | 1x1 | If it sees the snake, turns to a free adjacent cell (not its facing direction) and moves there. Otherwise stays still. | Vision is 3 cells ahead of its facing direction; blocked by Rock or Bush (Bush does not block if the rabbit is standing in a Bush). |
-| Hedgehog | 1x1 | Does not move. | Static prey. |
+| Hedgehog | 1x1 | Does not move, but hops in place now and then. | **Not edible.** If the snake runs into it, the snake is pushed back one cell along its own path (or stays put if the cell behind its tail is blocked). |
 
 ### Animal Rules
 - Animals move on the **global game tick** (same tick clock as the snake).

@@ -43,12 +43,20 @@ static func is_footprint_valid(world_grid: WorldGrid, occupancy: Occupancy, cand
 	return true
 
 
-func _draw_sprite(texture: Texture2D, facing: Vector2i = GridUtils.RIGHT) -> void:
+# offset and screen_scale are in screen space, so a hop can lift and squash
+# the sprite the same way whichever direction it faces.
+func _draw_sprite(texture: Texture2D, facing: Vector2i = GridUtils.RIGHT, offset: Vector2 = Vector2.ZERO, screen_scale: Vector2 = Vector2.ONE) -> void:
 	# Center the square artwork between the first and last occupied cells.
 	var size := Vector2(GameConstants.CELL_SIZE)
 	var center := Vector2(cells.front() + cells.back() + Vector2i.ONE) * size * 0.5
-	draw_set_transform(center, Vector2(facing).angle())
+	var local_scale := screen_scale
+	if facing.x == 0:
+		local_scale = Vector2(screen_scale.y, screen_scale.x)
+	# Keep the bottom edge planted while squashing, so it lands on the ground.
+	var ground_fix := Vector2(0.0, size.y * 0.5 * (1.0 - screen_scale.y))
+	draw_set_transform(center + offset + ground_fix, Vector2(facing).angle(), local_scale)
 	draw_texture_rect(texture, Rect2(-size * 0.5, size), false)
+	draw_set_transform(Vector2.ZERO)
 
 
 # Draws every cell of the footprint. Concrete animals call this from _draw()
