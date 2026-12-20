@@ -352,7 +352,7 @@ func _trigger_win() -> void:
 func _update_hud() -> void:
 	hud.speed_button.visible = free_mode and game_state.is_playing()
 	hud.update_speed(mouse_streak, MICE_REQUIRED, fast, paused)
-	hud.update_hud(game_state.score, snake.length(), 0 if free_mode else LEVEL_GOALS[level], level + 1, paused)
+	hud.update_hud(game_state.score, snake.length(), 0 if free_mode else LEVEL_GOALS[level], level + 1)
 
 
 func _sync_camera(snap: bool = false) -> void:

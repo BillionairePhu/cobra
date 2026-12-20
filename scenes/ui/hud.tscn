@@ -12,29 +12,20 @@ corner_radius_bottom_right = 12
 shadow_color = Color(0.03, 0.12, 0.09, 1)
 shadow_size = 3
 
-[node name="HUD" type="MarginContainer"]
+[node name="HUD" type="Control"]
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 40.0
 grow_horizontal = 2
 theme = ExtResource("2_theme")
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
+mouse_filter = 2
 script = ExtResource("1_hud")
-
-[node name="Label" type="Label" parent="."]
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.063, 0.176, 0.125, 1)
-theme_override_constants/outline_size = 5
-text = "Length: 2 / 20   Score: 0"
 
 [node name="Speed" type="Button" parent="."]
 visible = false
-custom_minimum_size = Vector2(234, 40)
-layout_mode = 2
-size_flags_horizontal = 8
+custom_minimum_size = Vector2(234, 44)
+offset_right = 234.0
+offset_bottom = 44.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 tooltip_text = "Eat three mice in a row to unlock speed for this run. Click or press Space to switch speeds."
