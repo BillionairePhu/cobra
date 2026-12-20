@@ -148,7 +148,7 @@ The snake dies if its head moves into:
 
 Animals spawn on unoccupied, passable cells. One cell cannot be occupied by two or more animals. Animals also cannot occupy cells used by the snake or hazard tiles.
 
-All animals are **edible**. Eating any animal gives **+1 length**.
+All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
 
 | Animal | Size (cells) | Movement (on global tick) | Notes |
 |---|---:|---|---|

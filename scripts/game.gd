@@ -193,6 +193,11 @@ func _on_ticked(_tick_index: int) -> void:
 
 	# 3) Animal collision (determines growth for this tick).
 	var eaten_animal_id := occupancy.get_animal_id_at(next_head)
+	var hit_animal: Animal = occupancy.get_animal(eaten_animal_id)
+	if hit_animal is HedgehogAnimal:
+		# Hedgehogs are spiky: the snake bounces off instead of eating them.
+		_bounce_off_hedgehog(hit_animal as HedgehogAnimal)
+		return
 	var will_grow := eaten_animal_id != -1 or snake.pending_growth > 0
 
 	# 4) Self collision (tail may vacate only if not growing this tick).
@@ -229,6 +234,33 @@ func _on_ticked(_tick_index: int) -> void:
 		return
 
 	_render_all()
+	_update_hud()
+
+
+func _bounce_off_hedgehog(hedgehog: HedgehogAnimal) -> void:
+	hedgehog.hop()
+	# The way the head was last travelling (it may differ from a fresh turn).
+	var heading := snake.head() - snake.body[1]
+	var behind := snake.cell_behind()
+	var can_slide := not world.is_hazard(behind) \
+			and occupancy.get_animal_id_at(behind) == -1 \
+			and not snake.occupies(behind)
+	if can_slide:
+		snake.push_back()
+		occupancy.set_snake(snake.body)
+	else:
+		snake.direction = heading
+	next_direction = snake.direction
+
+	_sync_camera()
+	animal_spawner.tick(world.world_grid, occupancy, _get_visible_cell_rect())
+	world.render_visible_area(_get_visible_cell_rect())
+	animal_queue.render_animals(occupancy.get_animals())
+	snake.sync(true)
+	# Start drawn one cell forward (or partly, if it could not slide) so it
+	# looks like it bumped the hedgehog and got knocked back.
+	var push := Vector2(heading * GameConstants.CELL_SIZE)
+	snake.recoil(push if can_slide else push * 0.4)
 	_update_hud()
 
 
