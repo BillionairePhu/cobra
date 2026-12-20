@@ -36,6 +36,7 @@ var _camera_progress: float = 1.0
 @onready var end_game_sfx: AudioStreamPlayer = $EndGameSFX
 @onready var on_turn_sfx: AudioStreamPlayer = $OnTurnSFX
 @onready var bite_sfx: AudioStreamPlayer = $BiteSFX
+@onready var hedgehog_bump_sfx: AudioStreamPlayer = $HedgehogBumpSFX
 
 
 func _ready() -> void:
@@ -282,6 +283,7 @@ func _on_ticked(_tick_index: int) -> void:
 
 
 func _bounce_off_hedgehog(hedgehog: HedgehogAnimal) -> void:
+	hedgehog_bump_sfx.play()
 	hedgehog.hop()
 	# The way the head was last travelling (it may differ from a fresh turn).
 	var heading := snake.head() - snake.body[1]
