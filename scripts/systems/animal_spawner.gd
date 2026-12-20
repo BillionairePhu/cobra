@@ -96,7 +96,7 @@ func _build_animal(kind: StringName, anchor: Vector2i) -> Animal:
 		Animal.KIND_HEDGEHOG:
 			animal = HedgehogAnimal.new()
 			animal.head = anchor
-			animal.cells = [anchor, anchor + Vector2i.DOWN]
+			animal.cells = [anchor]
 		_:
 			animal = MouseAnimal.new()
 			animal.cells = [anchor]

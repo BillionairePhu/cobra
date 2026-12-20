@@ -188,9 +188,9 @@ func _draw() -> void:
 				if steps == 1:
 					curve_data.append(Color.BLACK)
 					continue
-				# The artwork opens right and down, with both arms centered at 80/256.
+				# The 32px curve artwork is centered in its cell (16/32).
 				var local := points[k] / Vector2(GameConstants.CELL_SIZE) - cell
-				var uv := Vector2(-local.dot(incoming), local.dot(outgoing)) + Vector2(0.3125, 0.3125)
+				var uv := Vector2(-local.dot(incoming), local.dot(outgoing)) + Vector2(0.5, 0.5)
 				var weight := smoothstep(0.0, 0.2, minf(t, 1.0 - t))
 				curve_data.append(Color(uv.x, uv.y, weight))
 

@@ -90,6 +90,11 @@ Guidelines:
 - The map is an **infinite** low-grass field (the snake's natural habitat), generated in **chunks**.
 - **Chunk size:** 16x16 cells.
 - Generation is deterministic per world seed (same seed => same map).
+- Terrain weights are configurable through `WorldConfig` (`scripts/world/world_config.gd`); Adventure stages make obstacles denser while keeping Bush at 12% and Grass as the remainder:
+  - **Level 1:** Grass 80%, Rock 5%, Pond 3% (8% obstacles)
+  - **Level 2:** Grass 72%, Rock 10%, Pond 6% (16% obstacles)
+  - **Level 3:** Grass 64%, Rock 15%, Pond 9% (24% obstacles)
+- Free Mode keeps hazards disabled.
 - Chunks load/generate around the player and may unload when far away.
 
 ### Camera & Visibility
@@ -129,7 +134,7 @@ Each cell has one environment type:
 
 ### Eating & Growth
 - The snake hunts animals by moving its head onto an animal's occupied cell(s).
-- When the snake eats an animal, the **whole animal** is consumed at once (including multi-cell animals).
+- When the snake eats an animal, the **whole animal** is consumed at once.
 - Each prey increases the snake length by **+1 segment**.
 - Growth is applied as +1 pending tail segment (classic Snake rule: do not remove the tail on the tick(s) where growth is pending).
 
@@ -147,14 +152,15 @@ All animals are **edible**. Eating any animal gives **+1 length**.
 
 | Animal | Size (cells) | Movement (on global tick) | Notes |
 |---|---:|---|---|
-| Mouse | 1x1 | Does not move. | Static prey. Stands vertically (faces up or down). |
-| Rabbit | 1x1 | If it sees the snake, turns to a free adjacent cell (not its facing direction) and moves there. Otherwise stays still. | Vision is 3 cells ahead of its facing direction; blocked by Rock or Bush (Bush does not block if the rabbit is standing in a Bush). |
-| Hedgehog | 1x2 rectangle | Does not move. | Static prey. |
+| Mouse | 1x1 | Walks randomly to a free adjacent cell when the snake is not nearby. If the snake is within 3 cells, runs away from it. | Has a 40% chance each alert tick to stop and rest instead of fleeing. |
+| Rabbit | 1x1 | If the snake is within 5 cells, runs to a free adjacent cell away from the snake. Otherwise stays still. | Has a 20% chance each alert tick to stop and rest instead of moving. |
+| Hedgehog | 1x1 | If the snake is within 5 cells, runs to a free adjacent cell away from the snake. Otherwise stays still. | Always moves when alert (no rest chance). |
 
 ### Animal Rules
 - Animals move on the **global game tick** (same tick clock as the snake).
-- The hedgehog occupies two vertically adjacent cells. Both must be free when it spawns. Eating either half removes the whole hedgehog.
-- **Rabbit details:** one cell is the head, and it has a facing direction. It spawns standing vertically (facing up or down). Each tick it looks up to 3 cells ahead: a Rock or Bush stops its vision, unless the rabbit itself is standing in a Bush. If any visible cell is occupied by the snake, the rabbit picks a free adjacent cell in a direction other than its facing direction, turns that way, and moves 1 cell. If no such cell is free, or it does not see the snake, it stays still.
+- **Mouse details:** it spawns facing up or down. Each tick, if any snake cell is within 3 cells (Manhattan distance), the mouse is alert. An alert mouse has a 40% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. When the snake is farther than 3 cells, it picks a random free adjacent cell and walks there. If no valid cell is available, it stays still.
+- **Rabbit details:** it spawns facing up or down. Each tick, if any snake cell is within 5 cells (Manhattan distance), the rabbit is alert. An alert rabbit has a 20% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. If no valid cell is available, or the snake is farther than 5 cells, it stays still.
+- **Hedgehog details:** it starts facing up. Each tick, if any snake cell is within 5 cells (Manhattan distance), the hedgehog is alert and always picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. It has no rest chance. If no valid cell is available, or the snake is farther than 5 cells, it stays still.
 - If a move is invalid/blocked, the animal remains in place for that tick.
 
 ## Spawning

@@ -1,7 +1,11 @@
 class_name HedgehogAnimal
 extends Animal
 
-const SPRITE: Texture2D = preload("res://assets/sprites/hedgehog.png")
+const SPRITE: Texture2D = preload("res://assets/sprites/hedgehog/hedgehog.png")
+const ALERT_RADIUS: int = 5
+
+# Hedgehogs spawn facing up and turn to face the direction they run.
+var facing: Vector2i = GridUtils.UP
 
 
 func _init() -> void:
@@ -9,9 +13,50 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	# Mark both edible cells without stretching the sprite.
-	var size := Vector2(GameConstants.CELL_SIZE)
-	var center := (Vector2(head) + Vector2(0.5, 1.0)) * size
-	draw_set_transform(center, 0.0, Vector2(0.94, 1.8))
-	draw_circle(Vector2.ZERO, size.x * 0.5, Color(0.04, 0.12, 0.06, 0.32))
-	_draw_sprite(SPRITE, GridUtils.UP)
+	_draw_sprite(SPRITE, facing)
+
+
+func senses_snake(snake_cells: Array[Vector2i]) -> bool:
+	if snake_cells.is_empty():
+		return false
+	return _nearest_snake_distance(head, snake_cells) <= ALERT_RADIUS
+
+
+func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGenerator) -> Dictionary:
+	var snake_cells := occupancy.get_snake_cells()
+	if not senses_snake(snake_cells):
+		return {}
+
+	var current_distance := _nearest_snake_distance(head, snake_cells)
+	var best_distance := -1
+	var best_directions: Array[Vector2i] = []
+	for dir: Vector2i in GridUtils.DIRS_4:
+		var target: Vector2i = head + dir
+		var target_cells: Array[Vector2i] = [target]
+		if not Animal.is_footprint_valid(world_grid, occupancy, target_cells, id):
+			continue
+		var distance := _nearest_snake_distance(target, snake_cells)
+		if distance > best_distance:
+			best_distance = distance
+			best_directions.clear()
+			best_directions.append(dir)
+		elif distance == best_distance:
+			best_directions.append(dir)
+
+	if best_directions.is_empty() or best_distance < current_distance:
+		return {}
+
+	var chosen: Vector2i = best_directions[rng.randi_range(0, best_directions.size() - 1)]
+	facing = chosen
+	var new_head: Vector2i = head + chosen
+	var new_cells: Array[Vector2i] = [new_head]
+	return {"head": new_head, "cells": new_cells}
+
+
+func _nearest_snake_distance(cell: Vector2i, snake_cells: Array[Vector2i]) -> int:
+	var nearest := 1 << 30
+	for snake_cell: Vector2i in snake_cells:
+		var distance := absi(cell.x - snake_cell.x) + absi(cell.y - snake_cell.y)
+		if distance < nearest:
+			nearest = distance
+	return nearest

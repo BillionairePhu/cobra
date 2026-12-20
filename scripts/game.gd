@@ -3,7 +3,7 @@ extends Node2D
 const LEVEL_GOALS := [6, 12, GameConstants.WIN_LENGTH]
 # Map chunks farther than this (in chunks, per axis) from the snake's head are
 # dropped each tick. They regenerate identically from the seed if revisited.
-# 3 chunks = 48 cells, well beyond the view, despawn ring and rabbit vision.
+# 3 chunks = 48 cells, well beyond the view, despawn ring and rabbit awareness.
 const CHUNK_UNLOAD_RADIUS := 3
 var progress_path := "user://adventure.cfg"
 var free_mode := false
@@ -142,7 +142,7 @@ func _start_new_game() -> void:
 	on_turn_sfx.stop()
 	world_seed = int(Time.get_unix_time_from_system())
 	world.world_grid.hazards_enabled = not free_mode
-	world.reset(world_seed)
+	world.reset(world_seed, WorldConfig.for_level(level))
 
 	snake.reset(Vector2i.ZERO, GridUtils.RIGHT, GameConstants.START_LENGTH)
 	next_direction = snake.direction

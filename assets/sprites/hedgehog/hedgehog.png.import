@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byysgq1qd2tk"
-path="res://.godot/imported/snake_tail.png-628af646029a777c82722f839384c868.ctex"
+uid="uid://d0x53tkhdppy"
+path="res://.godot/imported/hedgehog.png-3410777df79eee9ee9378df512241656.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/snake_tail.png"
-dest_files=["res://.godot/imported/snake_tail.png-628af646029a777c82722f839384c868.ctex"]
+source_file="res://assets/sprites/hedgehog/hedgehog.png"
+dest_files=["res://.godot/imported/hedgehog.png-3410777df79eee9ee9378df512241656.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

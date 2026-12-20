@@ -5,11 +5,16 @@ const SPAWN_SAFE_RADIUS: int = 4
 
 var world_seed: int = 0
 var hazards_enabled := true
+var terrain_config: WorldConfig = WorldConfig.new()
 var _chunks: Dictionary = {}  # Vector2i -> Array[int]
 
 
 func _init(seed_value: int = 0) -> void:
 	world_seed = seed_value
+
+
+func set_terrain_config(config: WorldConfig) -> void:
+	terrain_config = config if config != null else WorldConfig.new()
 
 
 func get_tile(cell: Vector2i) -> GridTypes.TileType:
@@ -46,7 +51,7 @@ func get_chunk_tiles(chunk_coord: Vector2i) -> Array[int]:
 
 func _ensure_chunk(chunk_coord: Vector2i) -> Array[int]:
 	if not _chunks.has(chunk_coord):
-		var tiles := WorldGenerator.generate_chunk(chunk_coord, world_seed)
+		var tiles := WorldGenerator.generate_chunk(chunk_coord, world_seed, terrain_config)
 		if not hazards_enabled:
 			for i in tiles.size():
 				if GridTypes.is_hazard(tiles[i]):
