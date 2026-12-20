@@ -3,6 +3,7 @@ extends Animal
 
 const SPRITE: Texture2D = preload("res://assets/sprites/hedgehog/hedgehog.png")
 const ALERT_RADIUS: int = 5
+const REST_CHANCE: float = 0.7
 
 # Hedgehogs spawn facing up and turn to face the direction they run.
 var facing: Vector2i = GridUtils.UP
@@ -65,6 +66,9 @@ func senses_snake(snake_cells: Array[Vector2i]) -> bool:
 func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGenerator) -> Dictionary:
 	var snake_cells := occupancy.get_snake_cells()
 	if not senses_snake(snake_cells):
+		return {}
+	# Alert hedgehogs usually stop to rest instead of fleeing this tick.
+	if rng.randf() < REST_CHANCE:
 		return {}
 
 	var current_distance := _nearest_snake_distance(head, snake_cells)

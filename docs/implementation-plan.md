@@ -285,7 +285,7 @@ var head: Vector2i = Vector2i.ZERO   # used by rabbit
    - despawns animals far outside active radius.
 3. Implement behaviors (global tick):
    - **Mouse (1x1):** when no snake cell is within 3 cells (Manhattan distance), picks a random free adjacent cell and walks there. If a snake cell is within 3 cells, it is alert: each alert tick it has a 40% chance to rest; otherwise it picks a free adjacent cell that does not move closer to the snake (preferring the farthest), turns to face it, and moves 1 cell.
-   - **Hedgehog (1x1):** if any snake cell is within 5 cells (Manhattan distance), it always picks a free adjacent cell that does not move closer to the snake (preferring the farthest), turns to face it, and moves 1 cell. It has no rest chance; otherwise it stays still.
+   - **Hedgehog (1x1):** if any snake cell is within 5 cells (Manhattan distance), it is alert: each alert tick it has a 70% chance to rest; otherwise it picks a free adjacent cell that does not move closer to the snake (preferring the farthest), turns to face it, and moves 1 cell. Otherwise it stays still.
    - **Rabbit (1x1):** if any snake cell is within 5 cells (Manhattan distance), it is alert. Each alert tick it has a 20% chance to rest; otherwise it picks a free adjacent cell that does not move closer to the snake (preferring the farthest), turns to face it, and moves 1 cell. Otherwise it stays still.
 4. Movement validation:
    - remove/mask self occupancy before validating destination.

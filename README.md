@@ -154,13 +154,13 @@ All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
 |---|---:|---|---|
 | Mouse | 1x1 | Walks randomly to a free adjacent cell when the snake is not nearby. If the snake is within 3 cells, runs away from it. | Has a 40% chance each alert tick to stop and rest instead of fleeing. |
 | Rabbit | 1x1 | If the snake is within 5 cells, runs to a free adjacent cell away from the snake. Otherwise stays still. | Has a 20% chance each alert tick to stop and rest instead of moving. |
-| Hedgehog | 1x1 | If the snake is within 5 cells, runs to a free adjacent cell away from the snake. Otherwise stays still. | Always moves when alert (no rest chance). |
+| Hedgehog | 1x1 | If the snake is within 5 cells, runs to a free adjacent cell away from the snake. Otherwise stays still. | **Inedible**: the snake bounces off instead of eating it. Has a 70% chance each alert tick to stop and rest instead of fleeing. |
 
 ### Animal Rules
 - Animals move on the **global game tick** (same tick clock as the snake).
 - **Mouse details:** it spawns facing up or down. Each tick, if any snake cell is within 3 cells (Manhattan distance), the mouse is alert. An alert mouse has a 40% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. When the snake is farther than 3 cells, it picks a random free adjacent cell and walks there. If no valid cell is available, it stays still.
 - **Rabbit details:** it spawns facing up or down. Each tick, if any snake cell is within 5 cells (Manhattan distance), the rabbit is alert. An alert rabbit has a 20% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. If no valid cell is available, or the snake is farther than 5 cells, it stays still.
-- **Hedgehog details:** it starts facing up. Each tick, if any snake cell is within 5 cells (Manhattan distance), the hedgehog is alert and always picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. It has no rest chance. If no valid cell is available, or the snake is farther than 5 cells, it stays still.
+- **Hedgehog details:** it is **inedible**; if the snake's head moves into it, the hedgehog hops and the snake is pushed back instead of eating it. It starts facing up. Each tick, if any snake cell is within 5 cells (Manhattan distance), the hedgehog is alert. An alert hedgehog has a 70% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. If no valid cell is available, or the snake is farther than 5 cells, it stays still.
 - If a move is invalid/blocked, the animal remains in place for that tick.
 
 ## Spawning
@@ -200,7 +200,7 @@ All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
   - snake moves 1 cell per tick and cannot reverse 180°
   - camera follows snake across generated chunks
   - snake dies on rock/pond/self
-  - eating any animal removes it and grows snake by 1
+  - eating any edible animal removes it and grows snake by 1; colliding with a hedgehog bounces the snake back instead
   - rabbits move only into valid unoccupied cells
   - win triggers at length 20
 

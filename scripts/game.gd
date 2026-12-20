@@ -253,7 +253,7 @@ func _bounce_off_hedgehog(hedgehog: HedgehogAnimal) -> void:
 	next_direction = snake.direction
 
 	_sync_camera()
-	animal_spawner.tick(world.world_grid, occupancy, _get_visible_cell_rect())
+	animal_spawner.tick(world.world_grid, occupancy, _get_visible_cell_rect(), snake.head())
 	world.render_visible_area(_get_visible_cell_rect())
 	animal_queue.render_animals(occupancy.get_animals())
 	snake.sync(true)
