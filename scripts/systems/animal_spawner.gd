@@ -3,7 +3,7 @@ extends Node
 
 const MAX_ANIMALS: int = 18
 const SPAWN_ATTEMPTS_PER_TICK: int = 2
-const SPAWN_CHANCE: float = 0.45
+const SPAWN_CHANCE: float = 0.55
 const SPAWN_MARGIN: int = 3
 # Spawns land 2-5 cells outside the visible rect (which already has a 2-cell
 # margin past the screen edge).

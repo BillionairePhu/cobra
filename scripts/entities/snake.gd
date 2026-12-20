@@ -130,6 +130,7 @@ var _trail: Array[Vector2i] = []
 var _behind: Vector2i
 var _last_tail: Vector2i
 var _progress := 1.0
+var move_seconds := GameConstants.TICK_SECONDS
 var _growing := false
 
 
@@ -150,7 +151,7 @@ func sync(snap: bool = false) -> void:
 
 func _process(delta: float) -> void:
 	if _progress < 1.0:
-		_progress = minf(1.0, _progress + delta / GameConstants.TICK_SECONDS)
+		_progress = minf(1.0, _progress + delta / move_seconds)
 		queue_redraw()
 
 
