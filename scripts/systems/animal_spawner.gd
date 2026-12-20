@@ -18,11 +18,13 @@ const DESPAWN_MARGIN: int = 6
 
 var rng := RandomNumberGenerator.new()
 var next_id: int = 1
+var _moving_mice := false
 
 
-func reset(seed_value: int = 0) -> void:
+func reset(seed_value: int = 0, moving_mice: bool = false) -> void:
 	rng.seed = seed_value
 	next_id = 1
+	_moving_mice = moving_mice
 
 
 func tick(world_grid: WorldGrid, occupancy: Occupancy, visible_rect: Rect2i, snake_head: Vector2i) -> void:
@@ -132,6 +134,8 @@ func _is_far(animal: Animal, center: Vector2i, radius: Vector2i) -> bool:
 func _move_animals(world_grid: WorldGrid, occupancy: Occupancy) -> void:
 	var animals := occupancy.get_animals()
 	for animal: Animal in animals:
+		if animal is MouseAnimal and not _moving_mice:
+			continue
 		if not occupancy.has_animal(animal.id):
 			continue
 

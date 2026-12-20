@@ -4,6 +4,13 @@ extends Animal
 const SPRITE: Texture2D = preload("res://assets/sprites/rabbit/rabbit.png")
 const ALERT_RADIUS: int = 5
 const REST_CHANCE: float = 0.2
+const JUMP_DIRECTIONS := [
+	Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT,
+	Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)
+]
+const HOP_SECONDS := 0.3
+var _hop_from := Vector2.ZERO
+var _hop_progress := 1.0
 
 # Rabbits spawn standing vertically (up or down, set by the spawner). When
 # fleeing they turn to face the direction they run.
@@ -12,6 +19,21 @@ var facing: Vector2i = GridUtils.UP
 
 func _init() -> void:
 	kind = KIND_RABBIT
+
+
+func set_footprint(new_cells: Array[Vector2i], new_head: Vector2i) -> void:
+	_hop_from = Vector2((head - new_head) * GameConstants.CELL_SIZE)
+	_hop_progress = 0.0
+	position = _hop_from
+	super.set_footprint(new_cells, new_head)
+
+
+func _process(delta: float) -> void:
+	if _hop_progress >= 1.0:
+		return
+	_hop_progress = minf(1.0, _hop_progress + delta / HOP_SECONDS)
+	position = _hop_from.lerp(Vector2.ZERO, _hop_progress)
+	position.y -= GameConstants.CELL_SIZE.y * _hop_progress * (1.0 - _hop_progress)
 
 
 func _draw() -> void:
@@ -36,25 +58,21 @@ func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGen
 	if rng.randf() < REST_CHANCE:
 		return {}
 
-	var best_distance := -1
-	var best_directions: Array[Vector2i] = []
-	for dir: Vector2i in GridUtils.DIRS_4:
+	# Pick among safe escapes so diagonal jumps don't always outrank straight ones.
+	var escapes: Array[Vector2i] = []
+	for dir: Vector2i in JUMP_DIRECTIONS:
 		var target: Vector2i = head + dir
 		var target_cells: Array[Vector2i] = [target]
 		if not Animal.is_footprint_valid(world_grid, occupancy, target_cells, id):
 			continue
 		var distance := _nearest_snake_distance(target, snake_cells)
-		if distance > best_distance:
-			best_distance = distance
-			best_directions.clear()
-			best_directions.append(dir)
-		elif distance == best_distance:
-			best_directions.append(dir)
+		if distance >= current_distance:
+			escapes.append(dir)
 
-	if best_directions.is_empty() or best_distance < current_distance:
+	if escapes.is_empty():
 		return {}
 
-	var chosen: Vector2i = best_directions[rng.randi_range(0, best_directions.size() - 1)]
+	var chosen := escapes[rng.randi_range(0, escapes.size() - 1)]
 	facing = chosen
 	var new_head: Vector2i = head + chosen
 	var new_cells: Array[Vector2i] = [new_head]

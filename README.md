@@ -148,18 +148,18 @@ The snake dies if its head moves into:
 
 Animals spawn on unoccupied, passable cells. One cell cannot be occupied by two or more animals. Animals also cannot occupy cells used by the snake or hazard tiles.
 
-All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
+Mice give **+1 length** and rabbits give **+2 length**. Hedgehogs are inedible.
 
 | Animal | Size (cells) | Movement (on global tick) | Notes |
 |---|---:|---|---|
-| Mouse | 1x1 | Walks randomly to a free adjacent cell when the snake is not nearby. If the snake is within 3 cells, runs away from it. | Has a 40% chance each alert tick to stop and rest instead of fleeing. |
-| Rabbit | 1x1 | If the snake is within 5 cells, runs to a free adjacent cell away from the snake. Otherwise stays still. | Has a 20% chance each alert tick to stop and rest instead of moving. |
+| Mouse | 1x1 | Stays still in Adventure. In Free Mode, wanders and flees nearby snakes. | Has a 40% chance each alert tick to stop and rest instead of fleeing. |
+| Rabbit | 1x1 | Jumps within a 3×3 area when the snake is within 5 cells. Otherwise stays still. | Has a 20% chance each alert tick to stop and rest instead of moving. |
 | Hedgehog | 1x1 | If the snake is within 5 cells, runs to a free adjacent cell away from the snake. Otherwise stays still. | **Inedible**: the snake bounces off instead of eating it. Has a 70% chance each alert tick to stop and rest instead of fleeing. |
 
 ### Animal Rules
 - Animals move on the **global game tick** (same tick clock as the snake).
-- **Mouse details:** it spawns facing up or down. Each tick, if any snake cell is within 3 cells (Manhattan distance), the mouse is alert. An alert mouse has a 40% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. When the snake is farther than 3 cells, it picks a random free adjacent cell and walks there. If no valid cell is available, it stays still.
-- **Rabbit details:** it spawns facing up or down. Each tick, if any snake cell is within 5 cells (Manhattan distance), the rabbit is alert. An alert rabbit has a 20% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. If no valid cell is available, or the snake is farther than 5 cells, it stays still.
+- **Mouse details:** Adventure mice stay still. In Free Mode, a mouse spawns facing up or down. Each tick, if any snake cell is within 3 cells (Manhattan distance), the mouse is alert. An alert mouse has a 40% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. When the snake is farther than 3 cells, it picks a random free adjacent cell and walks there. If no valid cell is available, it stays still.
+- **Rabbit details:** Alert rabbits rest 20% of the time. Otherwise they jump to one of eight neighboring tiles, including diagonals. The landing tile must be passable, unoccupied and at least as far from the nearest snake segment as the starting tile.
 - **Hedgehog details:** it is **inedible**; if the snake's head moves into it, the hedgehog hops and the snake is pushed back instead of eating it. It starts facing up. Each tick, if any snake cell is within 5 cells (Manhattan distance), the hedgehog is alert. An alert hedgehog has a 70% chance to rest and stay still; otherwise it picks a free adjacent cell that is farther from the snake (or tied for farthest without moving closer), turns to face that direction, and moves 1 cell. If no valid cell is available, or the snake is farther than 5 cells, it stays still.
 - If a move is invalid/blocked, the animal remains in place for that tick.
 
@@ -176,7 +176,7 @@ All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
 - **Modes:** **Adventure** has three stages with length targets of **6**, **12** and **20**. The highest unlocked stage is saved to `user://adventure.cfg`. **Free Mode** is endless with no win target. Rocks and ponds end a run in both modes.
 - **Win:** Snake length reaches the stage goal (**20** on the final stage).
 - **Lose:** Snake hits Rock, Pond, or its own body.
-- **Score/Growth:** Every animal eaten gives **+1 length** (and +1 score).
+- **Score/Growth:** Each catch gives one point. A mouse adds one segment. A rabbit adds one segment on contact and one on the next move.
 - On win or lose, show an end-game overlay with result and score/length, and allow restart.
 
 ## UI (MVP)
@@ -200,7 +200,7 @@ All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
   - snake moves 1 cell per tick and cannot reverse 180°
   - camera follows snake across generated chunks
   - snake dies on rock/pond/self
-  - eating any edible animal removes it and grows snake by 1; colliding with a hedgehog bounces the snake back instead
+  - eating any edible animal removes it and grows the snake by 1 for a mouse or 2 for a rabbit; colliding with a hedgehog bounces the snake back instead
   - rabbits move only into valid unoccupied cells
   - win triggers at length 20
 

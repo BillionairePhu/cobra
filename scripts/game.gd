@@ -172,7 +172,7 @@ func _start_new_game() -> void:
 
 	occupancy.clear()
 	occupancy.set_snake(snake.body)
-	animal_spawner.reset(world_seed)
+	animal_spawner.reset(world_seed, free_mode)
 
 	game_state.reset()
 	end_overlay.hide_overlay()
@@ -257,6 +257,10 @@ func _on_ticked(_tick_index: int) -> void:
 
 	# 5) Consume prey.
 	if eaten_animal_id != -1:
+		# The bite adds one segment now. A rabbit keeps the tail in place
+		# for one more move so the second segment follows the existing path.
+		if hit_animal is RabbitAnimal:
+			snake.queue_growth()
 		_consume_animal(eaten_animal_id)
 
 	# 6) Advance snake.
