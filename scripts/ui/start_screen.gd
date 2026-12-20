@@ -146,7 +146,7 @@ func _draw_menu() -> void:
 	if start.visible:
 		_draw_title("COBRA", 156, true)
 	elif adventure.visible:
-		_draw_title("CHOOSE MODE", 106, true)
+		_draw_title("CHOOSE MODE", 106, true, 0.65)
 	else:
 		_draw_title("CHOOSE LEVEL", 106, false)
 		for button in levels:
@@ -154,7 +154,7 @@ func _draw_menu() -> void:
 				_draw_lock(button.position + Vector2(button.size.x / 2, -26))
 
 
-func _draw_title(title: String, px: int, snake_tip: bool) -> void:
+func _draw_title(title: String, px: int, snake_tip: bool, snake_scale: float = 1.0) -> void:
 	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var at := Vector2((480 if snake_tip else 500) - width / 2, 262 if start.visible else 222)
 	menu.draw_string_outline(font, at + Vector2(0, 9), title, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 17, INK)
@@ -164,7 +164,8 @@ func _draw_title(title: String, px: int, snake_tip: bool) -> void:
 		return
 
 	# Extend the last letter into a snake head.
-	var nose := at + Vector2(width + 2, -15)
+	menu.draw_set_transform(at + Vector2(width, 0), 0, Vector2.ONE * snake_scale)
+	var nose := Vector2(2, -15)
 	var red := Color("#ff5058")
 	menu.draw_line(nose, nose + Vector2(42, 0), red, 7, true)
 	for dy in [-1, 1]:
@@ -174,3 +175,4 @@ func _draw_title(title: String, px: int, snake_tip: bool) -> void:
 	menu.draw_rect(Rect2(nose - Vector2(23, 14), Vector2(24, 29)), GOLD)
 	for dy in [-1, 1]:
 		menu.draw_circle(nose + Vector2(2, dy * 7), 4, INK, true, -1, true)
+	menu.draw_set_transform(Vector2.ZERO)
