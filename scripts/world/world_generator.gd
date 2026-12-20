@@ -1,14 +1,9 @@
 class_name WorldGenerator
 extends RefCounted
 
-const WEIGHT_GRASS: int = 80
-const WEIGHT_BUSH: int = 12
-const WEIGHT_ROCK: int = 5
-const WEIGHT_POND: int = 3
-const WEIGHT_TOTAL: int = WEIGHT_GRASS + WEIGHT_BUSH + WEIGHT_ROCK + WEIGHT_POND
 
-
-static func generate_chunk(chunk_coord: Vector2i, world_seed: int) -> Array[int]:
+static func generate_chunk(chunk_coord: Vector2i, world_seed: int, config: WorldConfig = null) -> Array[int]:
+	var active_config := config if config != null else WorldConfig.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _chunk_seed(world_seed, chunk_coord)
 
@@ -18,20 +13,23 @@ static func generate_chunk(chunk_coord: Vector2i, world_seed: int) -> Array[int]
 
 	for y in range(chunk_size):
 		for x in range(chunk_size):
-			tiles[y * chunk_size + x] = _roll_tile(rng)
+			tiles[y * chunk_size + x] = _roll_tile(rng, active_config)
 
 	return tiles
 
 
-static func _roll_tile(rng: RandomNumberGenerator) -> int:
-	var roll := rng.randi_range(1, WEIGHT_TOTAL)
-	if roll <= WEIGHT_GRASS:
+static func _roll_tile(rng: RandomNumberGenerator, config: WorldConfig) -> int:
+	var total := config.total_weight()
+	if total <= 0:
 		return GridTypes.TileType.GRASS
-	roll -= WEIGHT_GRASS
-	if roll <= WEIGHT_BUSH:
+	var roll := rng.randi_range(1, total)
+	if roll <= config.grass_weight:
+		return GridTypes.TileType.GRASS
+	roll -= config.grass_weight
+	if roll <= config.bush_weight:
 		return GridTypes.TileType.BUSH
-	roll -= WEIGHT_BUSH
-	if roll <= WEIGHT_ROCK:
+	roll -= config.bush_weight
+	if roll <= config.rock_weight:
 		return GridTypes.TileType.ROCK
 	return GridTypes.TileType.POND
 

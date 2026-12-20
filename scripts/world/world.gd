@@ -37,14 +37,20 @@ func _ready() -> void:
 	_setup_tileset()
 
 
-func reset(new_seed: int) -> void:
+func reset(new_seed: int, config: WorldConfig = null) -> void:
 	world_seed = new_seed
+	if config != null:
+		world_grid.set_terrain_config(config)
 	world_grid.clear()
 	world_grid.world_seed = new_seed
 	ground_layer.clear()
 	terrain_layer.clear()
 	bush_layer.clear()
 	shade_layer.clear()
+
+
+func set_terrain_config(config: WorldConfig) -> void:
+	world_grid.set_terrain_config(config)
 
 
 func get_tile(cell: Vector2i) -> GridTypes.TileType:

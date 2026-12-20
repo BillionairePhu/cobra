@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0x53tkhdppy"
-path="res://.godot/imported/hedgehog.png-27c560a9f5b8eb7fad10a671de91cbd0.ctex"
+uid="uid://2uo1dg75b63h"
+path="res://.godot/imported/mouse.png-f7ea9ee9945ddc321f1debeab7ee22c1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hedgehog.png"
-dest_files=["res://.godot/imported/hedgehog.png-27c560a9f5b8eb7fad10a671de91cbd0.ctex"]
+source_file="res://assets/sprites/mouse/mouse.png"
+dest_files=["res://.godot/imported/mouse.png-f7ea9ee9945ddc321f1debeab7ee22c1.ctex"]
 
 [params]
 

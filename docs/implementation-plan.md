@@ -157,13 +157,14 @@ var alive: bool = true
    - `cell_to_local(cell: Vector2i) -> Vector2i` (handles negatives consistently)
 2. `WorldGenerator.generate_chunk(chunk_coord: Vector2i, seed: int) -> Dictionary/Array`:
    - deterministic RNG seeded from world seed + chunk coord hash.
-   - place `GRASS/BUSH/ROCK/POND` by tunable probabilities.
+   - place `GRASS/BUSH/ROCK/POND` by configurable probabilities (`WorldConfig`).
 3. `WorldGrid.get_tile(cell: Vector2i) -> TileType` generates chunk on demand.
 4. `WorldGrid.is_passable(cell: Vector2i) -> bool` returns false for Rock/Pond.
 5. Add `unload_far_chunks(center_chunk: Vector2i, radius: int)` for performance.
 
 **Suggested starting probabilities (tune later)**
-- Grass 80%, Bush 12%, Rock 5%, Pond 3%.
+- Default weights: Grass 80%, Bush 12%, Rock 5%, Pond 3%. Terrain weights are configurable via `WorldConfig` (`scripts/world/world_config.gd`) and passed through `WorldGrid`/`WorldGenerator`.
+- Adventure levels increase obstacle density: Level 1 = 8% Rock+Pond (80/12/5/3), Level 2 = 16% (72/12/10/6), Level 3 = 24% (64/12/15/9).
 
 **Acceptance**
 - Same seed + same cell => same tile.
@@ -283,9 +284,9 @@ var head: Vector2i = Vector2i.ZERO   # used by rabbit
    - enforces max population around active area.
    - despawns animals far outside active radius.
 3. Implement behaviors (global tick):
-   - **Mouse (1x1):** no movement.
-   - **Hog (1x2):** no movement, edible; occupies both cells as one entity.
-   - **Rabbit (1x1):** has a facing direction and vision of 3 cells ahead; Rock or Bush blocks vision unless the rabbit is standing in a Bush. If it sees the snake, it turns to a free adjacent direction (not its current facing) and moves 1 cell; otherwise it stays still.
+   - **Mouse (1x1):** when no snake cell is within 3 cells (Manhattan distance), picks a random free adjacent cell and walks there. If a snake cell is within 3 cells, it is alert: each alert tick it has a 40% chance to rest; otherwise it picks a free adjacent cell that does not move closer to the snake (preferring the farthest), turns to face it, and moves 1 cell.
+   - **Hedgehog (1x1):** if any snake cell is within 5 cells (Manhattan distance), it always picks a free adjacent cell that does not move closer to the snake (preferring the farthest), turns to face it, and moves 1 cell. It has no rest chance; otherwise it stays still.
+   - **Rabbit (1x1):** if any snake cell is within 5 cells (Manhattan distance), it is alert. Each alert tick it has a 20% chance to rest; otherwise it picks a free adjacent cell that does not move closer to the snake (preferring the farthest), turns to face it, and moves 1 cell. Otherwise it stays still.
 4. Movement validation:
    - remove/mask self occupancy before validating destination.
    - apply move atomically.
@@ -295,13 +296,13 @@ var head: Vector2i = Vector2i.ZERO   # used by rabbit
 
 **Edge cases**
 - Do not spawn on invalid or occupied cells.
-- Hog footprint is all-or-nothing when spawning/occupying/eating.
+- All animals now occupy a single cell; footprint validation still applies all-or-nothing.
 - Tick order: resolve snake first, then animal movement (or choose and document one order; keep consistent).
 
 **Acceptance**
 - All 3 animal types (mouse, rabbit, hedgehog) spawn.
 - Rabbits never overlap or enter hazards.
-- Multi-cell eat removes full footprint and gives +1 growth only.
+- Eating any animal removes it and gives +1 growth only.
 
 ## Phase 7 — Polish, balancing, export
 

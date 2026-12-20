@@ -26,10 +26,7 @@ void fragment() {
 	// adds detail without imposing its square change of grain.
 	skin.rgb = mix(skin.rgb, curve.rgb, 0.72 * weight * interior);
 	vec4 head = texture(head_tex, vec2(1.0 - d, UV.y));
-	// Center the tail's painted axis (y=118..123 in the 256px sprite).
-	float axis = mix(0.48, 0.462, smoothstep(0.0, 0.4, tip));
-	axis += 0.014 * smoothstep(0.86, 1.0, tip);
-	vec4 tail = texture(tail_tex, vec2(tip, UV.y - 0.5 + axis));
+	vec4 tail = texture(tail_tex, vec2(tip, UV.y));
 	skin = mix(skin, tail, 1.0 - smoothstep(0.94, 1.0, tip));
 	COLOR = mix(skin, head, 1.0 - smoothstep(0.82, 1.0, d));
 }

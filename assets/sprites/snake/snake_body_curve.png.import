@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2uo1dg75b63h"
-path="res://.godot/imported/mouse.png-bf4c8fe7907531f90e09a2e10632dcf1.ctex"
+uid="uid://b0oj1ygc4vq6b"
+path="res://.godot/imported/snake_body_curve.png-d81bf8557a44625b6352ee50d430c5a9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mouse.png"
-dest_files=["res://.godot/imported/mouse.png-bf4c8fe7907531f90e09a2e10632dcf1.ctex"]
+source_file="res://assets/sprites/snake/snake_body_curve.png"
+dest_files=["res://.godot/imported/snake_body_curve.png-d81bf8557a44625b6352ee50d430c5a9.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

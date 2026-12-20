@@ -23,6 +23,9 @@ func reset(start_pos: Vector2i, start_dir: Vector2i = GridUtils.RIGHT, length: i
 	_behind = tail() - direction
 	_last_tail = tail()
 	_progress = 1.0
+	if _recoil_tween != null:
+		_recoil_tween.kill()
+	position = Vector2.ZERO
 
 
 func head() -> Vector2i:
@@ -70,6 +73,35 @@ func advance(will_grow: bool = false) -> void:
 		body.pop_back()
 
 
+# The cell the tail would slide into if the snake were pushed backwards.
+func cell_behind() -> Vector2i:
+	return _behind
+
+
+# Slides the whole snake one cell back along its own path (used when it
+# bumps into a hedgehog). Keeps the current direction.
+func push_back() -> void:
+	if body.size() < 2:
+		return
+	body.pop_front()
+	body.append(_behind)
+	_behind = tail() + (tail() - body[body.size() - 2])
+	_last_tail = tail()
+	# Face the way the new head actually points, so the next step can never
+	# turn straight back into the neck.
+	direction = head() - body[1]
+
+
+# Visual recoil: draw the snake where it was and ease it back to its cells.
+func recoil(from_offset: Vector2) -> void:
+	if _recoil_tween != null:
+		_recoil_tween.kill()
+	position = from_offset
+	_recoil_tween = create_tween()
+	_recoil_tween.tween_property(self, "position", Vector2.ZERO, RECOIL_SECONDS) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 func occupies(cell: Vector2i) -> bool:
 	return body.has(cell)
 
@@ -92,6 +124,8 @@ func segments() -> Array[Vector2i]:
 # --- Rendering -------------------------------------------------------------
 
 const BEND_STEPS := 16
+const RECOIL_SECONDS := 0.3
+var _recoil_tween: Tween
 var _trail: Array[Vector2i] = []
 var _behind: Vector2i
 var _last_tail: Vector2i
@@ -188,9 +222,9 @@ func _draw() -> void:
 				if steps == 1:
 					curve_data.append(Color.BLACK)
 					continue
-				# The artwork opens right and down, with both arms centered at 80/256.
+				# The 32px curve artwork is centered in its cell (16/32).
 				var local := points[k] / Vector2(GameConstants.CELL_SIZE) - cell
-				var uv := Vector2(-local.dot(incoming), local.dot(outgoing)) + Vector2(0.3125, 0.3125)
+				var uv := Vector2(-local.dot(incoming), local.dot(outgoing)) + Vector2(0.5, 0.5)
 				var weight := smoothstep(0.0, 0.2, minf(t, 1.0 - t))
 				curve_data.append(Color(uv.x, uv.y, weight))
 

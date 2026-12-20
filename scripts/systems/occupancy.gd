@@ -30,6 +30,13 @@ func is_snake_occupied(cell: Vector2i) -> bool:
 	return _snake_cells.has(cell)
 
 
+func get_snake_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for value: Variant in _snake_cells.keys():
+		result.append(value as Vector2i)
+	return result
+
+
 func add_animal(animal: Animal) -> void:
 	_animals_by_id[animal.id] = animal
 	for cell: Vector2i in animal.cells:
