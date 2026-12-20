@@ -75,6 +75,17 @@ func setup_levels(count: int, last_unlocked: int) -> void:
 		levels.append(button)
 
 
+func show_main_menu() -> void:
+	show()
+	start.show()
+	back.hide()
+	adventure.hide()
+	endless.hide()
+	for button in levels:
+		button.hide()
+	menu.queue_redraw()
+
+
 func show_modes() -> void:
 	show()
 	start.hide()

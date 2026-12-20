@@ -32,6 +32,7 @@ var _camera_progress: float = 1.0
 @onready var hud = $UI/HUD
 @onready var start_screen = $UI/StartScreen
 @onready var end_overlay = $UI/EndOverlay
+@onready var pause_overlay = $UI/PauseOverlay
 @onready var end_game_sfx: AudioStreamPlayer = $EndGameSFX
 @onready var on_turn_sfx: AudioStreamPlayer = $OnTurnSFX
 @onready var bite_sfx: AudioStreamPlayer = $BiteSFX
@@ -51,6 +52,8 @@ func _ready() -> void:
 	start_screen.mode_selected.connect(_select_mode)
 	end_overlay.primary.pressed.connect(_continue_game)
 	end_overlay.modes.pressed.connect(_return_to_modes)
+	pause_overlay.resume.pressed.connect(_resume_game)
+	pause_overlay.main_menu.pressed.connect(_return_to_main_menu)
 	hud.speed_button.pressed.connect(_toggle_speed)
 	hud.hide()
 	snake.hide()
@@ -90,14 +93,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if game_state.state == GameState.State.READY:
 		start_screen.handle_input(event)
 		return
-	if event.is_action_pressed("ui_cancel"):
-		_return_to_modes()
-		return
 	if event.is_action_pressed("restart"):
 		_continue_game()
 		return
-	if event.is_action_pressed("pause") and game_state.is_playing():
-		_toggle_pause()
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		if paused or game_state.is_playing():
+			_toggle_pause()
+		elif event.is_action_pressed("ui_cancel"):
+			_return_to_modes()
 		return
 
 	if not game_state.is_playing() or paused:
@@ -116,15 +119,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _return_to_modes() -> void:
+	_teardown_current_game()
+	start_screen.show_modes()
+
+
+func _return_to_main_menu() -> void:
+	_teardown_current_game()
+	start_screen.show_main_menu()
+
+
+func _teardown_current_game() -> void:
 	game_tick.stop()
 	paused = false
 	end_game_sfx.stop()
 	end_overlay.hide_overlay()
+	pause_overlay.hide_overlay()
 	game_state.state = GameState.State.READY
 	hud.hide()
 	snake.hide()
 	animal_queue.hide()
-	start_screen.show_modes()
 
 
 func _select_mode(endless: bool, selected_level: int) -> void:
@@ -162,6 +175,7 @@ func _start_new_game() -> void:
 
 	game_state.reset()
 	end_overlay.hide_overlay()
+	pause_overlay.hide_overlay()
 	_update_hud()
 
 	game_tick.reset()
@@ -172,11 +186,23 @@ func _start_new_game() -> void:
 
 # Pauses or resumes the tick clock. Pause is only offered while playing.
 func _toggle_pause() -> void:
-	paused = not paused
 	if paused:
-		game_tick.pause()
-	else:
-		game_tick.resume()
+		_resume_game()
+	elif game_state.is_playing():
+		_pause_game()
+
+
+func _pause_game() -> void:
+	paused = true
+	game_tick.pause()
+	pause_overlay.show_overlay()
+	_update_hud()
+
+
+func _resume_game() -> void:
+	paused = false
+	pause_overlay.hide_overlay()
+	game_tick.resume()
 	_update_hud()
 
 

@@ -19,4 +19,4 @@ func update_hud(score: int, length: int, target: int, level: int, paused: bool =
 	else:
 		label.text = "Level %d    Length: %d / %d    Score: %d" % [level, length, target, score]
 	if paused:
-		label.text += "    Paused (P to resume)"
+		label.text += "    Paused (P or Esc to resume)"

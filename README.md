@@ -104,9 +104,9 @@ Guidelines:
 
 ### Controls
 - **Move:** Arrow keys or `WASD`
-- **Pause / resume:** `P`
+- **Pause / resume:** `P` or `Esc` (stops the game timer; resume from the pause overlay or with `P`/`Esc`)
 - **Restart / continue:** `R` or `Enter`
-- **Back to the mode picker:** `Esc`
+- **Back to the main menu:** from the pause overlay (`Main Menu`) or the end screen (`Choose Mode`, returns to mode picker)
 - The snake can only move to an **adjacent cell** of its head (up/down/left/right).
 - **No 180° reverse** (the snake cannot move directly back into its own neck).
 - Input is read for the current/next tick; movement resolves on the tick.
@@ -185,7 +185,7 @@ All animals except the hedgehog are **edible**. Eating one gives **+1 length**.
 - Game over screen: "You died" + score + restart action.
 - Win screen: "Level N complete!" (next stage) or "Adventure complete!" (final stage) + score + continue action.
 - Start screen with mode and level pickers.
-- Pause on `P` (the HUD shows "Paused").
+- Pause on `P` or `Esc` (the timer stops and the pause overlay offers Resume / Main Menu; the HUD also shows "Paused").
 
 ## Development Notes (for AI agents)
 
