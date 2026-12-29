@@ -1,5 +1,7 @@
 extends Node2D
 
+@export var debug: bool = false
+
 const LEVEL_GOALS := [6, 12, GameConstants.WIN_LENGTH]
 # Map chunks farther than this (in chunks, per axis) from the snake's head are
 # dropped each tick. They regenerate identically from the seed if revisited.
@@ -173,6 +175,8 @@ func _start_new_game() -> void:
 	occupancy.clear()
 	occupancy.set_snake(snake.body)
 	animal_spawner.reset(world_seed, free_mode)
+	if debug:
+		animal_spawner.spawn_debug_animals(world.world_grid, occupancy, snake.head())
 
 	game_state.reset()
 	end_overlay.hide_overlay()

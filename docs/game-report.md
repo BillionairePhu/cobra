@@ -64,8 +64,8 @@ Cobra is a 2D, grid-based, tick-driven Snake game. You steer a snake across an e
 | Camera follows the head smoothly; zoom fits about 20x12 cells | `game.gd::_sync_camera`, `_update_camera_zoom` |
 | Death on rock, pond or own body | `game.gd::_on_ticked` |
 | Eating removes the whole animal: +1 length, +1 score | `game.gd::_consume_animal` |
-| **Mouse** 1x1, static, sprite, stands vertically | `mouse_animal.gd` |
-| **Rabbit** 1x1 with a facing direction. It sees 3 cells ahead (Rock/Bush block its view) and flees sideways when it sees the snake. Spawns vertical. | `rabbit_animal.gd` |
+| **Mouse** 1x1, roams randomly when far and flees away from the snake when within 3 cells (70% rest chance), stands vertically | `mouse_animal.gd` |
+| **Rabbit** 1x1 with a facing direction; flees using 8-directional hops (cardinal + diagonal) when the snake is within 5 cells (40% rest chance).| `rabbit_animal.gd` |
 | **Hedgehog** 1x2 vertical, static; eating either half removes both | `hedgehog_animal.gd` |
 | Spawner: 55% chance per tick, max 18 animals, mix mouse 47 / rabbit 33 / hedgehog 20, spawns just off-screen | `animal_spawner.gd` |
 | Despawn relative to the snake's head | `animal_spawner.gd` |

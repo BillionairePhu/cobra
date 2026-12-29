@@ -8,51 +8,66 @@
 [ext_resource type="Script" uid="uid://bta222hwomof4" path="res://scripts/systems/animal_spawner.gd" id="6_spawner"]
 [ext_resource type="Script" uid="uid://b1nox43xljn6m" path="res://scripts/render/animal_queue.gd" id="7_renderer"]
 [ext_resource type="PackedScene" uid="uid://bclf55sgw0b0p" path="res://scenes/snake.tscn" id="8_snake"]
-[ext_resource type="AudioStream" path="res://assets/audio/background_music.mp3" id="9_music"]
-[ext_resource type="AudioStream" path="res://assets/audio/end_game_sfx.mp3" id="10_loss"]
-[ext_resource type="AudioStream" path="res://assets/audio/on_turn_sfx.mp3" id="11_turn"]
+[ext_resource type="AudioStream" uid="uid://en2xu18yh1sv" path="res://assets/audio/background_music.mp3" id="9_music"]
+[ext_resource type="Shader" uid="uid://drxn7wj34i8gx" path="res://shaders/snake_skin.gdshader" id="10_1kice"]
+[ext_resource type="AudioStream" uid="uid://8abaw4ggjp4j" path="res://assets/audio/end_game_sfx.mp3" id="10_loss"]
+[ext_resource type="Texture2D" uid="uid://dxe8dlf7nepl6" path="res://assets/sprites/snake/snake_body_straight.png" id="11_5newe"]
+[ext_resource type="AudioStream" uid="uid://7yf810riiiiq" path="res://assets/audio/on_turn_sfx.mp3" id="11_turn"]
+[ext_resource type="Texture2D" uid="uid://b0oj1ygc4vq6b" path="res://assets/sprites/snake/snake_body_curve.png" id="12_37s47"]
 [ext_resource type="PackedScene" path="res://scenes/ui/start_screen.tscn" id="12_start"]
-[ext_resource type="AudioStream" path="res://assets/audio/bite_sfx.mp3" id="13_bite"]
-[ext_resource type="AudioStream" path="res://assets/audio/hedgehog_bump_sfx.mp3" id="14_bump"]
+[ext_resource type="AudioStream" uid="uid://bbfhgbcmqvcoi" path="res://assets/audio/bite_sfx.mp3" id="13_bite"]
+[ext_resource type="Texture2D" uid="uid://b1grxc5bupkw" path="res://assets/sprites/snake/snake_head.png" id="13_bt5mj"]
+[ext_resource type="AudioStream" uid="uid://coppu1ryvxi4" path="res://assets/audio/hedgehog_bump_sfx.mp3" id="14_bump"]
+[ext_resource type="Texture2D" uid="uid://dnuvo2v5ih7vt" path="res://assets/sprites/snake/snake_tail.png" id="14_e1j6l"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_overlay.tscn" id="14_pause"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pl11u"]
+resource_local_to_scene = true
+shader = ExtResource("10_1kice")
+shader_parameter/head_tex = ExtResource("13_bt5mj")
+shader_parameter/body_tex = ExtResource("11_5newe")
+shader_parameter/curve_tex = ExtResource("12_37s47")
+shader_parameter/tail_tex = ExtResource("14_e1j6l")
+shader_parameter/skin_length = 2.0
 
 [node name="Game" type="Node2D" unique_id=166701379]
 script = ExtResource("1_game")
+debug = false
 
-[node name="BackgroundMusic" type="AudioStreamPlayer" parent="."]
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=175611772]
 stream = ExtResource("9_music")
 volume_db = -12.0
 autoplay = true
 
-[node name="OnTurnSFX" type="AudioStreamPlayer" parent="."]
+[node name="OnTurnSFX" type="AudioStreamPlayer" parent="." unique_id=1979583314]
 stream = ExtResource("11_turn")
 volume_db = -6.0
 
-[node name="EndGameSFX" type="AudioStreamPlayer" parent="."]
+[node name="EndGameSFX" type="AudioStreamPlayer" parent="." unique_id=1028502766]
 stream = ExtResource("10_loss")
 volume_db = -6.0
 
-[node name="BiteSFX" type="AudioStreamPlayer" parent="."]
+[node name="BiteSFX" type="AudioStreamPlayer" parent="." unique_id=2038759212]
 stream = ExtResource("13_bite")
 volume_db = -6.0
 
-[node name="HedgehogBumpSFX" type="AudioStreamPlayer" parent="."]
+[node name="HedgehogBumpSFX" type="AudioStreamPlayer" parent="." unique_id=486871402]
 stream = ExtResource("14_bump")
 volume_db = -6.0
 
 [node name="World" type="Node2D" parent="." unique_id=548411108]
 script = ExtResource("5_world")
 
-[node name="GroundLayer" type="TileMapLayer" parent="World"]
+[node name="GroundLayer" type="TileMapLayer" parent="World" unique_id=1626815462]
 texture_filter = 1
 
 [node name="TerrainLayer" type="TileMapLayer" parent="World" unique_id=1315581884]
 texture_filter = 1
 
-[node name="ShadeLayer" type="TileMapLayer" parent="World"]
+[node name="ShadeLayer" type="TileMapLayer" parent="World" unique_id=289773849]
 texture_filter = 1
 
-[node name="BushLayer" type="TileMapLayer" parent="World"]
+[node name="BushLayer" type="TileMapLayer" parent="World" unique_id=662438171]
 z_index = 3
 texture_filter = 1
 
@@ -63,6 +78,7 @@ texture_filter = 4
 script = ExtResource("7_renderer")
 
 [node name="Snake" parent="Entities" unique_id=1744468156 instance=ExtResource("8_snake")]
+material = SubResource("ShaderMaterial_pl11u")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1511255112]
 
@@ -77,12 +93,13 @@ script = ExtResource("6_spawner")
 [node name="UI" type="CanvasLayer" parent="." unique_id=93614660]
 
 [node name="HUD" parent="UI" unique_id=654942305 instance=ExtResource("3_hud")]
+layout_mode = 3
 
-[node name="PauseOverlay" parent="UI" instance=ExtResource("14_pause")]
+[node name="PauseOverlay" parent="UI" unique_id=1049360851 instance=ExtResource("14_pause")]
 
 [node name="EndOverlay" parent="UI" unique_id=520502364 instance=ExtResource("4_end")]
 
-[node name="StartScreen" parent="UI" instance=ExtResource("12_start")]
+[node name="StartScreen" parent="UI" unique_id=440373779 instance=ExtResource("12_start")]
 
 [connection signal="ticked" from="GameTick" to="." method="_on_ticked"]
 [connection signal="timeout" from="GameTick/Timer" to="GameTick" method="_on_timeout"]

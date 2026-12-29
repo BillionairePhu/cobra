@@ -3,7 +3,7 @@ extends Animal
 
 const SPRITE: Texture2D = preload("res://assets/sprites/rabbit/rabbit.png")
 const ALERT_RADIUS: int = 5
-const REST_CHANCE: float = 0.2
+const REST_CHANCE: float = 0.4
 const JUMP_DIRECTIONS := [
 	Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT,
 	Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)
@@ -40,23 +40,16 @@ func _draw() -> void:
 	_draw_sprite(SPRITE, facing)
 
 
-func senses_snake(snake_cells: Array[Vector2i]) -> bool:
-	if snake_cells.is_empty():
-		return false
-	return _nearest_snake_distance(head, snake_cells) <= ALERT_RADIUS
-
-
 func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGenerator) -> Dictionary:
 	var snake_cells := occupancy.get_snake_cells()
-	if snake_cells.is_empty():
-		return {}
-	var current_distance := _nearest_snake_distance(head, snake_cells)
-	if current_distance > ALERT_RADIUS:
+	if not senses_snake(snake_cells, ALERT_RADIUS):
 		return {}
 
 	# Alert rabbits sometimes stop to rest instead of moving this tick.
 	if rng.randf() < REST_CHANCE:
 		return {}
+
+	var current_distance := nearest_snake_distance(head, snake_cells)
 
 	# Pick among safe escapes so diagonal jumps don't always outrank straight ones.
 	var escapes: Array[Vector2i] = []
@@ -65,7 +58,7 @@ func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGen
 		var target_cells: Array[Vector2i] = [target]
 		if not Animal.is_footprint_valid(world_grid, occupancy, target_cells, id):
 			continue
-		var distance := _nearest_snake_distance(target, snake_cells)
+		var distance := nearest_snake_distance(target, snake_cells)
 		if distance >= current_distance:
 			escapes.append(dir)
 
@@ -77,12 +70,3 @@ func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGen
 	var new_head: Vector2i = head + chosen
 	var new_cells: Array[Vector2i] = [new_head]
 	return {"head": new_head, "cells": new_cells}
-
-
-func _nearest_snake_distance(cell: Vector2i, snake_cells: Array[Vector2i]) -> int:
-	var nearest := 1 << 30
-	for snake_cell: Vector2i in snake_cells:
-		var distance := absi(cell.x - snake_cell.x) + absi(cell.y - snake_cell.y)
-		if distance < nearest:
-			nearest = distance
-	return nearest

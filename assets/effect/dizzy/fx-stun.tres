@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cq4u7n3rlh47i"]
 
-[ext_resource type="Texture2D" path="fx-stun.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://d3wtfbmekjfyp" path="res://assets/effect/dizzy/fx-stun.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_stun_0"]
 atlas = ExtResource("1_sheet")
@@ -518,7 +518,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_15")
 }],
-"loop": true,
+"loop": 1,
 "name": &"stun",
 "speed": 16.666666666666668
 }, {
@@ -571,7 +571,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_back_15")
 }],
-"loop": true,
+"loop": 1,
 "name": &"stun-back",
 "speed": 16.666666666666668
 }, {
@@ -624,7 +624,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_front_15")
 }],
-"loop": true,
+"loop": 1,
 "name": &"stun-front",
 "speed": 16.666666666666668
 }, {
@@ -647,7 +647,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_in_5")
 }],
-"loop": false,
+"loop": 0,
 "name": &"stun-in",
 "speed": 20.0
 }, {
@@ -670,7 +670,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_in_back_5")
 }],
-"loop": false,
+"loop": 0,
 "name": &"stun-in-back",
 "speed": 20.0
 }, {
@@ -693,7 +693,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_in_front_5")
 }],
-"loop": false,
+"loop": 0,
 "name": &"stun-in-front",
 "speed": 20.0
 }, {
@@ -725,7 +725,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_out_8")
 }],
-"loop": false,
+"loop": 0,
 "name": &"stun-out",
 "speed": 16.666666666666668
 }, {
@@ -757,7 +757,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_out_back_8")
 }],
-"loop": false,
+"loop": 0,
 "name": &"stun-out-back",
 "speed": 16.666666666666668
 }, {
@@ -789,7 +789,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_stun_out_front_8")
 }],
-"loop": false,
+"loop": 0,
 "name": &"stun-out-front",
 "speed": 16.666666666666668
 }]

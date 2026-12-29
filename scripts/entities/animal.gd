@@ -26,6 +26,21 @@ func tick_move(_world_grid: WorldGrid, _occupancy: Occupancy, _rng: RandomNumber
 	return {}
 
 
+func senses_snake(snake_cells: Array[Vector2i], alert_radius: int) -> bool:
+	if snake_cells.is_empty():
+		return false
+	return nearest_snake_distance(head, snake_cells) <= alert_radius
+
+
+func nearest_snake_distance(cell: Vector2i, snake_cells: Array[Vector2i]) -> int:
+	var nearest := 1 << 30
+	for snake_cell: Vector2i in snake_cells:
+		var distance := absi(cell.x - snake_cell.x) + absi(cell.y - snake_cell.y)
+		if distance < nearest:
+			nearest = distance
+	return nearest
+
+
 static func is_footprint_valid(world_grid: WorldGrid, occupancy: Occupancy, candidate_cells: Array[Vector2i], ignore_animal_id: int) -> bool:
 	if candidate_cells.is_empty():
 		return false

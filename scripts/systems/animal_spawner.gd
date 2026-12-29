@@ -18,13 +18,13 @@ const DESPAWN_MARGIN: int = 6
 
 var rng := RandomNumberGenerator.new()
 var next_id: int = 1
-var _moving_mice := false
+var _free_mode := false
 
 
-func reset(seed_value: int = 0, moving_mice: bool = false) -> void:
+func reset(seed_value: int = 0, free_mode: bool = false) -> void:
 	rng.seed = seed_value
 	next_id = 1
-	_moving_mice = moving_mice
+	_free_mode = free_mode
 
 
 func tick(world_grid: WorldGrid, occupancy: Occupancy, visible_rect: Rect2i, snake_head: Vector2i) -> void:
@@ -115,7 +115,10 @@ func _pick_vertical_facing() -> Vector2i:
 
 
 func _despawn_far(occupancy: Occupancy, visible_rect: Rect2i, snake_head: Vector2i) -> void:
-	var radius := Vector2i(visible_rect.size.x / 2 + DESPAWN_MARGIN, visible_rect.size.y / 2 + DESPAWN_MARGIN)
+	var radius := Vector2i(
+		floori(visible_rect.size.x / 2.0) + DESPAWN_MARGIN,
+		floori(visible_rect.size.y / 2.0) + DESPAWN_MARGIN
+	)
 	var to_remove: Array[int] = []
 	for animal: Animal in occupancy.get_animals():
 		if _is_far(animal, snake_head, radius):
@@ -134,8 +137,6 @@ func _is_far(animal: Animal, center: Vector2i, radius: Vector2i) -> bool:
 func _move_animals(world_grid: WorldGrid, occupancy: Occupancy) -> void:
 	var animals := occupancy.get_animals()
 	for animal: Animal in animals:
-		if animal is MouseAnimal and not _moving_mice:
-			continue
 		if not occupancy.has_animal(animal.id):
 			continue
 
@@ -166,3 +167,30 @@ func _to_vector2i_array(value: Variant) -> Array[Vector2i]:
 			if item is Vector2i:
 				result.append(item as Vector2i)
 	return result
+
+
+func spawn_debug_animals(world_grid: WorldGrid, occupancy: Occupancy, snake_head: Vector2i) -> void:
+	var kinds := [Animal.KIND_MOUSE, Animal.KIND_RABBIT, Animal.KIND_HEDGEHOG]
+	for kind: StringName in kinds:
+		var spawned := false
+		for r in range(2, 8):
+			if spawned:
+				break
+			for dx in range(-r, r + 1):
+				if spawned:
+					break
+				for dy in range(-r, r + 1):
+					if absi(dx) < 2 and absi(dy) < 2:
+						continue
+					var cell := snake_head + Vector2i(dx, dy)
+					if world_grid.is_passable(cell) and occupancy.is_free_for_animal(cell, -1):
+						var animal := _build_animal(kind, cell)
+						if animal != null:
+							if Animal.is_footprint_valid(world_grid, occupancy, animal.cells, -1):
+								animal.id = next_id
+								next_id += 1
+								occupancy.add_animal(animal)
+								spawned = true
+								break
+							else:
+								animal.free()
