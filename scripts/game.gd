@@ -303,7 +303,7 @@ func _on_ticked(_tick_index: int) -> void:
 
 func _bounce_off_hedgehog(hedgehog: HedgehogAnimal) -> void:
 	hedgehog_bump_sfx.play()
-	snake.play_dizzy()
+	snake.play_dizzy(snake.move_seconds)
 	hedgehog.hop()
 	# The way the head was last travelling (it may differ from a fresh turn).
 	var heading := snake.head() - snake.body[1]
@@ -338,6 +338,7 @@ func _consume_animal(animal_id: int) -> void:
 		mouse_streak = mouse_streak + 1 if is_mouse else 0
 	occupancy.remove_animal(animal_id)
 	bite_sfx.play()
+	snake.play_eating_animation()
 	game_state.add_score(1, snake.length() + 1)
 
 

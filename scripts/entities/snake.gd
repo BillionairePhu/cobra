@@ -9,13 +9,13 @@ var pending_growth: int = 0
 var alive: bool = true
 
 
-func reset(start_pos: Vector2i, start_dir: Vector2i = GridUtils.RIGHT, length: int = GameConstants.START_LENGTH) -> void:
+func reset(start_pos: Vector2i, start_dir: Vector2i = GridUtils.RIGHT, start_length: int = GameConstants.START_LENGTH) -> void:
 	body.clear()
 	direction = start_dir if GridUtils.is_cardinal(start_dir) else GridUtils.RIGHT
 	pending_growth = 0
 	alive = true
 
-	var safe_length: int = maxi(length, 2)
+	var safe_length: int = maxi(start_length, 2)
 	for i in range(safe_length):
 		body.append(start_pos - direction * i)
 
@@ -26,6 +26,13 @@ func reset(start_pos: Vector2i, start_dir: Vector2i = GridUtils.RIGHT, length: i
 	max_progress = 1.0
 	if _recoil_tween != null:
 		_recoil_tween.kill()
+	if _eating_tween != null:
+		_eating_tween.kill()
+	if _dizzy_tween != null:
+		_dizzy_tween.kill()
+	var mat := material as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("head_tex", normal_head_tex)
 	position = Vector2.ZERO
 	stop_dizzy()
 
@@ -136,29 +143,58 @@ var max_progress := 1.0
 var move_seconds := GameConstants.TICK_SECONDS
 var _growing := false
 
+var normal_head_tex: Texture2D = preload("res://assets/sprites/snake/snake_head.png")
+var eating_tex_1: Texture2D = preload("res://assets/sprites/snake/snake_head_eating_1.png")
+var eating_tex_2: Texture2D = preload("res://assets/sprites/snake/snake_head_eating_2.png")
+var _eating_tween: Tween
+
 @onready var dizzy_effect: AnimatedSprite2D = $DizzyEffect
-@onready var stun_sound: AudioStreamPlayer = $StunSound
 
 
-func play_dizzy() -> void:
+func play_eating_animation() -> void:
+	if _eating_tween != null and _eating_tween.is_running():
+		_eating_tween.kill()
+	var mat := material as ShaderMaterial
+	if mat == null:
+		return
+	var half_tick := move_seconds * 0.5
+	mat.set_shader_parameter("head_tex", eating_tex_1)
+	_eating_tween = create_tween()
+	_eating_tween.tween_callback(func(): mat.set_shader_parameter("head_tex", eating_tex_2)).set_delay(half_tick * 0.5)
+	_eating_tween.tween_callback(func(): mat.set_shader_parameter("head_tex", normal_head_tex)).set_delay(half_tick)
+
+
+var _dizzy_tween: Tween
+
+func play_dizzy(duration: float = -1.0) -> void:
+	if _dizzy_tween != null and _dizzy_tween.is_running():
+		_dizzy_tween.kill()
 	if dizzy_effect != null:
 		var head_center := Vector2(head() * GameConstants.CELL_SIZE) + Vector2(GameConstants.CELL_SIZE) / 2.0
 		dizzy_effect.position = head_center - position + Vector2(0, -2)
 		dizzy_effect.visible = true
 		dizzy_effect.play("stun-in")
-		await dizzy_effect.animation_finished
+
+	_dizzy_tween = create_tween()
+	_dizzy_tween.tween_callback(func():
 		if dizzy_effect != null and dizzy_effect.animation == "stun-in":
 			dizzy_effect.play("stun")
-	if stun_sound != null:
-		stun_sound.play()
+	).set_delay(0.3)
+
+	if duration > 0:
+		_dizzy_tween.tween_callback(func():
+			if dizzy_effect != null:
+				dizzy_effect.play("stun-out")
+		).set_delay(duration)
+		_dizzy_tween.tween_callback(func():
+			stop_dizzy()
+		).set_delay(duration + 0.54)
 
 
 func stop_dizzy() -> void:
 	if dizzy_effect != null:
 		dizzy_effect.stop()
 		dizzy_effect.visible = false
-	if stun_sound != null:
-		stun_sound.stop()
 
 
 func stop_halfway() -> void:
