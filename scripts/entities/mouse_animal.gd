@@ -20,7 +20,6 @@ func _draw() -> void:
 
 func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGenerator) -> Dictionary:
 	var snake_cells := occupancy.get_snake_cells()
-	print("Mouse moving", snake_cells)
 	if senses_snake(snake_cells, ALERT_RADIUS):
 		# Alert mice sometimes stop to rest instead of fleeing this tick.
 		if rng.randf() < REST_CHANCE:
@@ -30,7 +29,6 @@ func tick_move(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGen
 
 
 func _walk_randomly(world_grid: WorldGrid, occupancy: Occupancy, rng: RandomNumberGenerator) -> Dictionary:
-	print("Walk randomly");
 	var free_directions: Array[Vector2i] = []
 	for dir: Vector2i in GridUtils.DIRS_4:
 		var target: Vector2i = head + dir
