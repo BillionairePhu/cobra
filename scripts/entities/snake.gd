@@ -23,9 +23,11 @@ func reset(start_pos: Vector2i, start_dir: Vector2i = GridUtils.RIGHT, length: i
 	_behind = tail() - direction
 	_last_tail = tail()
 	_progress = 1.0
+	max_progress = 1.0
 	if _recoil_tween != null:
 		_recoil_tween.kill()
 	position = Vector2.ZERO
+	stop_dizzy()
 
 
 func head() -> Vector2i:
@@ -130,8 +132,37 @@ var _trail: Array[Vector2i] = []
 var _behind: Vector2i
 var _last_tail: Vector2i
 var _progress := 1.0
+var max_progress := 1.0
 var move_seconds := GameConstants.TICK_SECONDS
 var _growing := false
+
+@onready var dizzy_effect: AnimatedSprite2D = $DizzyEffect
+@onready var stun_sound: AudioStreamPlayer = $StunSound
+
+
+func play_dizzy() -> void:
+	if dizzy_effect != null:
+		var head_center := Vector2(head() * GameConstants.CELL_SIZE) + Vector2(GameConstants.CELL_SIZE) / 2.0
+		dizzy_effect.position = head_center - position + Vector2(0, -2)
+		dizzy_effect.visible = true
+		dizzy_effect.play("stun-in")
+		await dizzy_effect.animation_finished
+		if dizzy_effect != null and dizzy_effect.animation == "stun-in":
+			dizzy_effect.play("stun")
+	if stun_sound != null:
+		stun_sound.play()
+
+
+func stop_dizzy() -> void:
+	if dizzy_effect != null:
+		dizzy_effect.stop()
+		dizzy_effect.visible = false
+	if stun_sound != null:
+		stun_sound.stop()
+
+
+func stop_halfway() -> void:
+	max_progress = 0.5
 
 
 func sync(snap: bool = false) -> void:
@@ -150,9 +181,15 @@ func sync(snap: bool = false) -> void:
 
 
 func _process(delta: float) -> void:
-	if _progress < 1.0:
-		_progress = minf(1.0, _progress + delta / move_seconds)
+	if _progress < max_progress:
+		_progress = minf(max_progress, _progress + delta / move_seconds)
 		queue_redraw()
+
+	if dizzy_effect != null and dizzy_effect.visible and not _trail.is_empty():
+		var prev_cell := Vector2(_trail[1] if _trail.size() > 1 else _trail[0]) + Vector2(0.5, 0.5)
+		var curr_cell := Vector2(_trail[0]) + Vector2(0.5, 0.5)
+		var head_center := prev_cell.lerp(curr_cell, _progress) * Vector2(GameConstants.CELL_SIZE)
+		dizzy_effect.position = head_center + Vector2(0, -2)
 
 
 # A cross-section of the skin, measured in cells from the nose.

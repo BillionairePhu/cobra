@@ -233,7 +233,12 @@ func _on_ticked(_tick_index: int) -> void:
 
 	# 2) Hazard collision.
 	if world.is_hazard(next_head):
-		_trigger_game_over()
+		snake.advance(false)
+		snake.stop_halfway()
+		occupancy.set_snake(snake.body)
+		_sync_camera()
+		_render_all()
+		_trigger_game_over_delayed()
 		return
 
 	# 3) Animal collision (determines growth for this tick).
@@ -248,11 +253,21 @@ func _on_ticked(_tick_index: int) -> void:
 	# 4) Self collision (tail may vacate only if not growing this tick).
 	if will_grow:
 		if snake.occupies(next_head):
-			_trigger_game_over()
+			snake.advance(will_grow)
+			snake.stop_halfway()
+			occupancy.set_snake(snake.body)
+			_sync_camera()
+			_render_all()
+			_trigger_game_over_delayed()
 			return
 	else:
 		if snake.occupies_except_tail(next_head):
-			_trigger_game_over()
+			snake.advance(will_grow)
+			snake.stop_halfway()
+			occupancy.set_snake(snake.body)
+			_sync_camera()
+			_render_all()
+			_trigger_game_over_delayed()
 			return
 
 	# 5) Consume prey.
@@ -288,6 +303,7 @@ func _on_ticked(_tick_index: int) -> void:
 
 func _bounce_off_hedgehog(hedgehog: HedgehogAnimal) -> void:
 	hedgehog_bump_sfx.play()
+	snake.play_dizzy()
 	hedgehog.hop()
 	# The way the head was last travelling (it may differ from a fresh turn).
 	var heading := snake.head() - snake.body[1]
@@ -323,6 +339,13 @@ func _consume_animal(animal_id: int) -> void:
 	occupancy.remove_animal(animal_id)
 	bite_sfx.play()
 	game_state.add_score(1, snake.length() + 1)
+
+
+func _trigger_game_over_delayed() -> void:
+	game_tick.stop()
+	snake.play_dizzy()
+	await get_tree().create_timer(snake.move_seconds * 0.5).timeout
+	_trigger_game_over()
 
 
 func _trigger_game_over() -> void:
